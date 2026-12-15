@@ -23,11 +23,7 @@
     result.hidden = false;
   }
   if (base) {
-    const statusHeaders = new URL(base).hostname.endsWith(".a.tuna.free")
-      ? {"tuna-skip-browser-warning":"1"} : {};
-    fetch(base + "/api/lead-status", {
-      cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(3000), headers:statusHeaders
-    })
+    fetch(base + "/api/lead-status", {cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(3000)})
       .then(response => response.ok ? response.json() : null)
       .then(info => {
         if (info?.available === true && info.demo === false) {
