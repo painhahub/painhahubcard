@@ -1,0 +1,271 @@
+/* Small, decorative cats on existing CTA links. Their layout and hit area stay still. */
+.button-kitten {
+  position: relative;
+  --kitten-edge: #d6e5f7;
+  --kitten-starlight: #d6e5f7;
+  --kitten-rim: #b7d4ff;
+}
+.button-kitten--cream {
+  --kitten-fur: #ffe5c7;
+  --kitten-stroke: #473c39;
+  --kitten-starlight: #ffd48b;
+  --kitten-rim: #a36c3d;
+}
+.button-kitten--tabby {
+  --kitten-fur: #a4b4c6;
+  --kitten-starlight: #b7d4ff;
+  --kitten-rim: #a8c6ec;
+}
+.button-kitten--tuxedo {
+  --kitten-fur: #f5f2e9;
+  --kitten-stroke: #171921;
+  --kitten-starlight: #d7edc1;
+  --kitten-rim: #b4dbad;
+}
+.button-kitten__spark {
+  fill: var(--kitten-starlight);
+  opacity: .7;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.button-kitten__tail {
+  transform-box: fill-box;
+  transform-origin: 12% 83%;
+}
+.button-kitten__orbit {
+  fill: none;
+  stroke: var(--kitten-starlight);
+  stroke-width: .8;
+  stroke-dasharray: 1.8 2.7;
+  opacity: 0;
+}
+.button-kitten__scene,
+.button-kitten__rim {
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+}
+.button-kitten__scene {
+  z-index: 1;
+  inset: auto .38rem calc(100% - .29rem) auto;
+  width: 3.2rem;
+  height: auto;
+  overflow: visible;
+}
+.button-kitten__rim {
+  inset: 0;
+  border: 1px solid var(--kitten-rim);
+  border-radius: inherit;
+  opacity: 0;
+}
+.button-kitten__star {
+  fill: var(--kitten-starlight);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.button-kitten__cat {
+  transform-box: fill-box;
+  transform-origin: 75% 100%;
+}
+.button-kitten__paw {
+  fill: var(--kitten-fur, #192230);
+  stroke: var(--kitten-stroke, var(--kitten-edge));
+  stroke-width: 1.12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 90% 64%;
+}
+.button-kitten:focus-visible .button-kitten__star { filter: drop-shadow(0 0 2px var(--kitten-starlight)); }
+@media (hover: hover) {
+  .button-kitten:hover .button-kitten__star { filter: drop-shadow(0 0 2px var(--kitten-starlight)); }
+}
+@media (max-width: 33.999em) {
+  .button-kitten__scene {
+    right: .37rem;
+    bottom: calc(100% - .5rem);
+    width: 2rem;
+  }
+}
+@media (min-width: 34em) and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .button-kitten--cream:is(:hover, :focus-visible) .button-kitten__paw { animation: kitten-scoop 1050ms ease-in-out; }
+  .button-kitten--cream:is(:hover, :focus-visible) .button-kitten__star { animation: kitten-toss 1050ms ease-in-out; }
+  .button-kitten--cream:is(:hover, :focus-visible) .button-kitten__cat { animation: kitten-peek 1050ms ease-in-out; }
+
+  .button-kitten--tabby:is(:hover, :focus-visible) .button-kitten__paw { animation: kitten-shove 1220ms ease-in-out; }
+  .button-kitten--tabby:is(:hover, :focus-visible) .button-kitten__cat { animation: kitten-crouch 1220ms ease-in-out; }
+  .button-kitten--tabby:is(:hover, :focus-visible) .button-kitten__star { animation: kitten-orbit 1220ms linear; }
+  .button-kitten--tabby:is(:hover, :focus-visible) .button-kitten__orbit { animation: kitten-orbit-trail 1220ms ease-out; }
+  .button-kitten--tabby:is(:hover, :focus-visible) .button-kitten__rim { animation: kitten-edge 1220ms ease-in-out; }
+
+  .button-kitten--tuxedo:is(:hover, :focus-visible) .button-kitten__cat { animation: kitten-pounce 1160ms ease-in-out; }
+  .button-kitten--tuxedo:is(:hover, :focus-visible) .button-kitten__paw { animation: kitten-catch 1160ms ease-in-out; }
+  .button-kitten--tuxedo:is(:hover, :focus-visible) .button-kitten__tail { animation: kitten-tail-flick 1160ms ease-in-out; }
+  .button-kitten--tuxedo:is(:hover, :focus-visible) .button-kitten__star { animation: kitten-spark-run 1160ms ease-in-out; }
+  .button-kitten--tuxedo:is(:hover, :focus-visible) .button-kitten__spark { animation: kitten-spark-fade 1160ms ease-in-out; }
+}
+@keyframes kitten-scoop {
+  0%, 100% { transform: none; }
+  23% { transform: translate(1px, 1px) rotate(-17deg); }
+  41% { transform: translate(-3px, -7px) rotate(34deg); }
+  63% { transform: translate(-1px, -2.5px) rotate(14deg); }
+}
+@keyframes kitten-toss {
+  0%, 30%, 100% { transform: none; opacity: 1; }
+  55% { transform: translate(-5px, -14px) rotate(60deg) scale(1.13); }
+  70% { transform: translate(-9px, -10px) rotate(108deg) scale(.83); opacity: .72; }
+  85% { transform: translate(-5px, 3px) rotate(65deg); }
+}
+@keyframes kitten-peek {
+  0%, 100% { transform: none; }
+  35% { transform: translate(-1px, 1px) rotate(-8deg) scale(1.02, .97); }
+  57% { transform: translate(-1px, -2px) rotate(7deg); }
+}
+@keyframes kitten-shove {
+  0%, 100% { transform: none; }
+  20% { transform: translate(2px, -2px) rotate(15deg); }
+  36%, 50% { transform: translate(-4px, 2.6px) scale(1.16, .91); }
+  73% { transform: translate(1px, -.5px); }
+}
+@keyframes kitten-crouch {
+  0%, 100% { transform: none; }
+  24% { transform: translate(2px, 1px) scale(.96, .9); }
+  42% { transform: translate(-3px, 1px) scale(1.06, .94); }
+  72% { transform: translate(0, -1.5px); }
+}
+@keyframes kitten-edge {
+  0%, 25%, 100% { transform: none; opacity: 0; }
+  42% { transform: translate(-3px, 1px); opacity: .85; }
+  55% { transform: translate(1.5px, -.6px); opacity: .56; }
+  69% { transform: translate(-.5px, .1px); opacity: .32; }
+}
+@keyframes kitten-orbit {
+  0%, 22%, 100% { transform: none; opacity: 1; }
+  33% { transform: translate(3px, -9px) scale(.7); opacity: .65; }
+  45% { transform: translate(18px, -16px) scale(.6); opacity: .5; }
+  58% { transform: translate(39px, -12px) scale(.88); opacity: .8; }
+  68% { transform: translate(41px, -2px) scale(1.12); }
+  80% { transform: translate(27px, 8px) scale(1.24); }
+  91% { transform: translate(9px, 6px) scale(1.12); }
+}
+@keyframes kitten-orbit-trail {
+  0%, 20%, 100% { opacity: 0; }
+  53% { opacity: .42; }
+  83% { opacity: .31; }
+}
+@keyframes kitten-pounce {
+  0%, 100% { transform: none; }
+  20% { transform: translate(1px, 1.2px) scale(1.045, .92); }
+  42% { transform: translate(-6px, -5px) rotate(-6deg); }
+  57% { transform: translate(-8px, 1px) scale(1.045, .93); }
+  75% { transform: translate(-3px, -2px); }
+}
+@keyframes kitten-catch {
+  0%, 100% { transform: none; }
+  26% { transform: rotate(12deg); }
+  43% { transform: translate(-3px, -3px) rotate(27deg); }
+  62% { transform: translate(0, -2px) rotate(-11deg); }
+}
+@keyframes kitten-tail-flick {
+  0%, 100% { transform: none; }
+  24% { transform: rotate(-28deg); }
+  44% { transform: translate(-4px, -2px) rotate(14deg); }
+  65% { transform: rotate(-19deg); }
+  80% { transform: rotate(9deg); }
+}
+@keyframes kitten-spark-run {
+  0%, 100% { transform: none; opacity: 1; }
+  27% { transform: translate(-3px, 2px) rotate(-20deg); }
+  51% { transform: translate(-8px, -2px) scale(.78); opacity: .78; }
+  73% { transform: translate(1px, -4px) scale(.4); opacity: .18; }
+}
+@keyframes kitten-spark-fade {
+  0%, 100% { transform: none; opacity: .7; }
+  21% { transform: translate(1px, 1px) rotate(21deg); }
+  44% { transform: translate(-6px, 6px) scale(1.4); opacity: 1; }
+  61% { transform: translate(-12px, 8px) scale(.36); opacity: .12; }
+  73% { transform: translate(-3px, 2px) scale(.48); opacity: .25; }
+}
+@media (forced-colors: active) {
+  .button-kitten {
+    --kitten-edge: ButtonText;
+    --kitten-starlight: ButtonText;
+  }
+  .button-kitten__rim { display: none; }
+}
+
+/* Side quests: data tools each have their own tiny working cat. */
+.case-more summary.button-kitten .button-kitten__scene {
+  right: 1.45rem;
+  bottom: calc(100% - .38rem);
+}
+.button-kitten--cells { --kitten-fur: #eaa365; --kitten-stroke: #ffe0ad; }
+.button-kitten--scanner { --kitten-fur: #e7edf1; --kitten-stroke: #8fa8c3; }
+.button-kitten--copy { --kitten-fur: #f3e7e1; --kitten-stroke: #9e8ca4; }
+.kitten-cell {
+  fill: #223b31;
+  stroke: #9ed5a3;
+  stroke-width: .8;
+}
+.kitten-scan-light {
+  opacity: 0;
+  stroke: #99dcff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.kitten-copy-sheet { fill: #e7daf2; stroke: #967eab; stroke-width: .86; }
+.kitten-copy-sheet--back { fill: #8d78a2; }
+.kitten-copy-lift { transform-box: fill-box; transform-origin: 50% 80%; }
+@media (min-width: 34em) and (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .button-kitten--cells:is(:hover, :focus-visible) .button-kitten__paw { animation: kitten-keypad 1160ms ease-in-out; }
+  .button-kitten--cells:is(:hover, :focus-visible) .kitten-cell { animation: kitten-cell-on 240ms ease-out both; }
+  .button-kitten--cells:is(:hover, :focus-visible) .kitten-cell--two { animation-delay: 210ms; }
+  .button-kitten--cells:is(:hover, :focus-visible) .kitten-cell--one { animation-delay: 430ms; }
+  .button-kitten--cells:is(:hover, :focus-visible) .kitten-cell--three { animation-delay: 700ms; }
+
+  .button-kitten--scanner:is(:hover, :focus-visible) .button-kitten__cat { animation: kitten-scan-peek 1110ms ease-in-out; }
+  .button-kitten--scanner:is(:hover, :focus-visible) .kitten-scan-light { animation: kitten-scan-pass 1110ms ease-in-out; }
+  .button-kitten--scanner:is(:hover, :focus-visible) .kitten-scan-target { animation: kitten-scan-found 1110ms ease-in-out; }
+
+  .button-kitten--copy:is(:hover, :focus-visible) .button-kitten__paw { animation: kitten-paper-pick 1110ms ease-in-out; }
+  .button-kitten--copy:is(:hover, :focus-visible) .kitten-copy-lift { animation: kitten-paper-lift 1110ms ease-in-out; }
+}
+@keyframes kitten-keypad {
+  0%, 100% { transform: none; }
+  13% { transform: translate(-2px, -7px); }
+  27% { transform: translate(-4px, -1.5px); }
+  34% { transform: translate(-8px, -8px); }
+  48% { transform: translate(-12px, -1.5px); }
+  57% { transform: translate(-3px, -8px); }
+  70% { transform: translate(2px, -.5px); }
+}
+@keyframes kitten-cell-on {
+  0%, 100% { fill: #223b31; }
+  22%, 62% { fill: #9ed5a3; }
+}
+@keyframes kitten-scan-peek {
+  0%, 100% { transform: none; }
+  35%, 67% { transform: translateX(-3.3px) rotate(-5deg); }
+  84% { transform: translateY(-2px) rotate(5deg); }
+}
+@keyframes kitten-scan-pass {
+  0%, 17%, 100% { opacity: 0; transform: none; }
+  26% { opacity: 1; transform: none; }
+  67% { opacity: 1; transform: translateY(12px); }
+  77% { opacity: 0; transform: translateY(12px); }
+}
+@keyframes kitten-scan-found {
+  0%, 62%, 100% { filter: none; }
+  73% { filter: brightness(1.38) drop-shadow(0 0 2px #84daff); }
+}
+@keyframes kitten-paper-pick {
+  0%, 100% { transform: none; }
+  28% { transform: translate(-3px, -2px) rotate(18deg); }
+  60% { transform: translate(2px, -6px) rotate(12deg); }
+  87% { transform: rotate(-2deg); }
+}
+@keyframes kitten-paper-lift {
+  0%, 23%, 100% { transform: none; }
+  63% { transform: translate(9px, -8px) rotate(-15deg); }
+  84% { transform: translate(2px, -2px); }
+}

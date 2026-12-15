@@ -1,8 +1,6 @@
-document.documentElement.classList.add("js");
-
 /*
- * Все ссылки на связь — здесь. Поменять адрес можно в одном месте:
- * плитки в разметке подхватят его сами, невалидный адрес просто скроется.
+ * Ссылки продублированы в HTML для работы без JavaScript.
+ * При смене Telegram нужно также обновить изображение QR в assets.
  */
 const LINKS = {
   telegram: "https://t.me/porngiant",
@@ -22,56 +20,12 @@ document.querySelectorAll("[data-link]").forEach((element) => {
   element.href = url.trim();
 });
 
-const year = document.getElementById("year");
-
-if (year) {
-  year.textContent = String(new Date().getFullYear());
-}
-
-/*
- * «Что делаю» — список раскрывающихся плиток, а не карусель.
- * Открыта одна за раз: при выборе нового направления предыдущее
- * плавно закрывается, поэтому переход читается как перелистывание,
- * а не как накопление открытых блоков.
- */
-const services = document.getElementById("services");
-
-if (services) {
-  const items = Array.from(services.querySelectorAll(".service"));
-
-  const setOpen = (item, open) => {
-    item.classList.toggle("is-open", open);
-
-    const head = item.querySelector(".service__head");
-
-    if (head) {
-      head.setAttribute("aria-expanded", String(open));
-    }
-  };
-
-  items.forEach((item) => {
-    const head = item.querySelector(".service__head");
-
-    if (!head) return;
-
-    head.addEventListener("click", () => {
-      const willOpen = !item.classList.contains("is-open");
-
-      items.forEach((other) => {
-        if (other !== item) setOpen(other, false);
-      });
-
-      setOpen(item, willOpen);
-    });
-  });
-}
-
 /* ---------- Звёздное небо ---------- */
 
 const skyCanvas = document.getElementById("sky");
 const skyBase = document.getElementById("sky-base");
 
-if (skyCanvas && skyBase) {
+if (skyCanvas?.getContext('2d') && skyBase?.getContext('2d')) {
   /*
    * Два слоя вместо одного: статичное небо рисуется один раз в свой
    * canvas, а в кадре остаются только мерцающие звёзды. Раньше каждый
@@ -124,15 +78,15 @@ if (skyCanvas && skyBase) {
     backdropCtx.fillRect(0, 0, width, height);
 
     // Полоса идёт через экран с лёгким наклоном, как на снимке.
-    const angle = -0.2;
+    const angle = 1.1;
     const dirX = Math.sin(angle);
     const dirY = -Math.cos(angle);
     const perpX = Math.cos(angle);
     const perpY = Math.sin(angle);
-    const centerX = width * 0.52;
-    const centerY = height * 0.46;
+    const centerX = width * (width >= 800 ? 0.73 : 0.88);
+    const centerY = width >= 800 ? Math.min(height * 0.43, 350) : height * 0.14;
     const reach = Math.max(width, height) * 0.9;
-    const spread = Math.min(width, height) * 0.17;
+    const spread = Math.min(115, Math.min(width, height) * 0.15);
 
     const place = (along, offset) => ({
       x: centerX + dirX * along + perpX * offset,
@@ -160,11 +114,11 @@ if (skyCanvas && skyBase) {
     }
 
     // Зерно: плотная россыпь мелких точек — именно она делает полосу резкой.
-    const grains = Math.round((width * height) / 620);
+    const grains = Math.min(8500, Math.round((width * height) / 185));
 
     for (let i = 0; i < grains; i += 1) {
       const point = place(gauss() * reach * 0.62, gauss() * spread * (0.45 + Math.random() * 0.75));
-      const alpha = rand(0.03, 0.2);
+      const alpha = rand(0.04, 0.38);
 
       backdropCtx.fillStyle = `rgba(240, 240, 248, ${alpha})`;
       backdropCtx.beginPath();
@@ -203,7 +157,7 @@ if (skyCanvas && skyBase) {
   };
 
   const buildStars = () => {
-    const count = Math.round((width * height) / 3600);
+    const count = Math.min(1200, Math.round((width * height) / 1720));
 
     stars = Array.from({ length: count }, () => {
       const bright = Math.random() < 0.07;
@@ -290,13 +244,125 @@ if (skyCanvas && skyBase) {
     ctx.globalAlpha = 1;
   };
 
+  // Счётчик двигают только подписи. Сначала показываем всех семерых
+  // в случайном порядке, затем не повторяем последние пять имён.
+  const names = ["painhahaha", "Nox", "Vela", "Rigel", "Lumen", "BShA", "Ren"];
+  const lastSeen = new Map();
+  let namedFlights = 0;
+  function nextSignature(hasRoom, random = Math.random) {
+    if (!hasRoom || random() >= .22) return null;
+    const step = ++namedFlights;
+    const pool = lastSeen.size < names.length
+      ? names.filter(name => !lastSeen.has(name))
+      : names.filter(name => step - lastSeen.get(name) > 5);
+    // Восьмой шаг после появления — крайний срок. На одном шаге
+    // было ровно одно имя, поэтому одновременно срок наступает у одного.
+    const due = pool.find(name => step - lastSeen.get(name) >= 8);
+    const chosen = due ?? pool[Math.floor(random() * pool.length)];
+    lastSeen.set(chosen, step);
+    return chosen;
+  }
+
+  // Полоска за пределами центральной надписи движется вместе с небом,
+  // а не с окном браузера. Только на время одного именного следа.
+  const field = document.querySelector(".hero__sky");
+  let fieldVisible = false;
+  let signature = null;
+  function clearSignature() {
+    signature?.canvas.remove();
+    signature = null;
+  }
+  if (field && "IntersectionObserver" in window) {
+    new IntersectionObserver(entries => {
+      const last = entries[entries.length - 1];
+      fieldVisible = last.isIntersecting && last.intersectionRatio >= .98;
+      if (!fieldVisible) clearSignature();
+    }, {threshold: [0, .98]}).observe(field);
+  }
+
+  function signFlight(meteor) {
+    const name = nextSignature(fieldVisible && !signature &&
+      field.clientWidth >= 260 && field.clientHeight >= 180);
+    if (!name) return;
+    const upper = Math.random() < .5;
+    const w = Math.round(field.clientWidth * .72);
+    const h = Math.round(field.clientHeight * .28);
+    const canvas = document.createElement("canvas");
+    canvas.className = "meteor-signature";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText = `position:absolute;pointer-events:none;
+      left:${upper ? 3 : 24}%;top:${upper ? 4 : 68}%;width:72%;height:28%`;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ink = canvas.getContext("2d");
+    if (!ink) return;
+    ink.scale(dpr, dpr);
+    ink.fillStyle = "#FFFFFF";
+    const size = Math.max(17, Math.min(22, w / 16));
+    ink.font = `350 ${size}px "Segoe UI", system-ui, sans-serif`;
+    ink.textAlign = "center";
+    ink.textBaseline = "middle";
+
+    // Не порождаем вторую звезду: тот же метеор проходит по свободной
+    // дуге, но в локальных координатах неба. Время его жизни не меняется.
+    const distance = Math.hypot(w, h * .52);
+    const angle = Math.atan2(h * .52, w);
+    Object.assign(meteor, { signed:true, x:0, y:0, dx:1, dy:0,
+      speed:distance / meteor.life, length:w * .25, width:1.15 });
+    const letters = Array.from(name, char => ({ char, width:ink.measureText(char).width + 2.4 }));
+    let x = (distance - letters.reduce((sum, item) => sum + item.width, 0)) / 2;
+    for (const letter of letters) {
+      letter.x = x + letter.width / 2;
+      letter.at = letter.x / meteor.speed + .04;
+      x += letter.width;
+    }
+    signature = { canvas, ink, w, h, meteor, angle, letters, age:0 };
+    field.append(canvas);
+  }
+
+  function drawSignature(delta) {
+    if (!signature) return;
+    const { ink, w, h, meteor, angle, letters } = signature;
+    const age = Math.max(signature.age, meteor.age);
+    if (age > letters[letters.length - 1].at + 1.95) return clearSignature();
+    signature.age = age + delta / 1000;
+    ink.clearRect(0, 0, w, h);
+    ink.save();
+    ink.translate(0, h * .24);
+    ink.rotate(angle);
+    if (meteor.age < meteor.life) drawMeteor(meteor, ink);
+
+    // Голова проходит первой, затем из искр проступают буквы. При
+    // угасании пыль расходится поперёк следа, а сами буквы не дрожат.
+    ink.shadowColor = "#c8ddff";
+    letters.forEach(({char, x, at}, i) => {
+      const t = age - at;
+      if (t <= 0 || t >= 1.95) return;
+      const arrive = Math.min(1, t / .22);
+      const disperse = Math.max(0, (t - 1.03) / .92);
+      // Снижаем яркость только у надписи, её ореола и пыли, не у звезды.
+      const fade = .60 * (1 - disperse * disperse * (3 - 2 * disperse));
+      ink.shadowBlur = (3 + 6 * (1 - arrive)) * dpr;
+      ink.globalAlpha = .86 * arrive * fade;
+      ink.fillText(char, x, -2 * disperse);
+      ink.shadowBlur = 0;
+      for (let j = 0; j < 3; j++) {
+        const seed = i * 7.31 + j * 2.1;
+        const radius = 3 + 8 * arrive + 12 * disperse;
+        ink.globalAlpha = (.12 + .64 * (1 - arrive) + .32 * disperse) * fade;
+        ink.fillRect(x + Math.cos(seed) * radius * .53, Math.sin(seed) * radius, 1.25, 1.25);
+      }
+    });
+    ink.restore();
+  }
+
   const spawnMeteor = () => {
     // Большая часть летит слева направо, примерно треть — встречным курсом.
     const mirrored = Math.random() < 0.3;
     const angle = mirrored ? rand(1.75, 2.2) : rand(0.95, 1.4);
     const speed = rand(0.75, 1.5) * Math.max(width, height);
 
-    meteors.push({
+    const meteor = {
       x: rand(width * 0.05, width * 0.95),
       y: rand(-height * 0.15, height * 0.25),
       dx: Math.cos(angle),
@@ -307,45 +373,52 @@ if (skyCanvas && skyBase) {
       core: rand(1.6, 2.6),
       age: 0,
       life: rand(0.8, 1.6)
-    });
+    };
+    signFlight(meteor);
+    meteors.push(meteor);
   };
 
-  const drawMeteors = () => {
-    meteors.forEach((meteor) => {
-      const fade = Math.sin(Math.min(1, meteor.age / meteor.life) * Math.PI);
-      const tailX = meteor.x - meteor.dx * meteor.length;
-      const tailY = meteor.y - meteor.dy * meteor.length;
+  function drawMeteor(meteor, ctx) {
+    const fade = Math.sin(Math.min(1, meteor.age / meteor.life) * Math.PI);
+    const tailX = meteor.x - meteor.dx * meteor.length;
+    const tailY = meteor.y - meteor.dy * meteor.length;
 
-      const trail = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
-      trail.addColorStop(0, `rgba(255, 255, 255, ${0.95 * fade})`);
-      trail.addColorStop(0.22, `rgba(255, 255, 255, ${0.42 * fade})`);
-      trail.addColorStop(0.6, `rgba(255, 255, 255, ${0.1 * fade})`);
-      trail.addColorStop(1, "rgba(255, 255, 255, 0)");
+    const trail = ctx.createLinearGradient(meteor.x, meteor.y, tailX, tailY);
+    trail.addColorStop(0, `rgba(255, 255, 255, ${0.95 * fade})`);
+    trail.addColorStop(0.22, `rgba(255, 255, 255, ${0.42 * fade})`);
+    trail.addColorStop(0.6, `rgba(255, 255, 255, ${0.1 * fade})`);
+    trail.addColorStop(1, "rgba(255, 255, 255, 0)");
 
-      ctx.strokeStyle = trail;
-      ctx.lineWidth = meteor.width;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(meteor.x, meteor.y);
-      ctx.lineTo(tailX, tailY);
-      ctx.stroke();
+    ctx.strokeStyle = trail;
+    ctx.lineWidth = meteor.width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(meteor.x, meteor.y);
+    ctx.lineTo(tailX, tailY);
+    ctx.stroke();
 
-      // Ядро и ореол: без них след читается как простая царапина.
-      const halo = meteor.core * 3;
-      ctx.globalAlpha = fade * 0.22;
-      ctx.fillRect(meteor.x - halo / 2, meteor.y - halo / 2, halo, halo);
+    // Ядро и ореол: без них след читается как простая царапина.
+    const halo = meteor.core * 3;
+    ctx.globalAlpha = fade * 0.22;
+    ctx.fillRect(meteor.x - halo / 2, meteor.y - halo / 2, halo, halo);
 
-      ctx.globalAlpha = fade;
-      ctx.fillRect(
-        meteor.x - meteor.core / 2,
-        meteor.y - meteor.core / 2,
-        meteor.core,
-        meteor.core
-      );
+    ctx.globalAlpha = fade;
+    ctx.fillRect(
+      meteor.x - meteor.core / 2,
+      meteor.y - meteor.core / 2,
+      meteor.core,
+      meteor.core
+    );
 
-      ctx.globalAlpha = 1;
-    });
-  };
+    ctx.globalAlpha = 1;
+  }
+
+  function drawMeteors(delta) {
+    for (const meteor of meteors) {
+      if (!meteor.signed) drawMeteor(meteor, ctx);
+    }
+    drawSignature(delta);
+  }
 
   const drawScene = (seconds, delta) => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -384,7 +457,7 @@ if (skyCanvas && skyBase) {
     ctx.globalAlpha = 1;
 
     drawAsteroids(delta);
-    drawMeteors();
+    drawMeteors(delta);
     ctx.globalCompositeOperation = "source-over";
 
     if (delta <= 0) return;
@@ -436,7 +509,11 @@ if (skyCanvas && skyBase) {
     stop();
     lastTime = 0;
 
+    if (document.hidden) return;
+
     if (reduceMotion.matches) {
+      clearSignature();
+      meteors = [];
       // При отключённой анимации небо остаётся, но замирает.
       drawScene(0, 0);
       return;
@@ -446,6 +523,7 @@ if (skyCanvas && skyBase) {
   };
 
   const resize = () => {
+    clearSignature();
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
@@ -481,811 +559,467 @@ if (skyCanvas && skyBase) {
   });
 }
 
-/* ---------- Боковые зоны: навигация, часы, консоль ---------- */
-
-const railLinks = Array.from(document.querySelectorAll(".rail__link"));
-
-if (railLinks.length && "IntersectionObserver" in window) {
-  const targets = railLinks
-    .map((link) => {
-      const id = link.getAttribute("href");
-      const section = id && id.startsWith("#") ? document.querySelector(id) : null;
-
-      return section ? { link, section } : null;
-    })
-    .filter(Boolean);
-
-  if (targets.length) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          const current = targets.find((item) => item.section === entry.target);
-
-          if (!current) return;
-
-          targets.forEach((item) => {
-            item.link.classList.toggle("is-active", item === current);
-          });
-        });
-      },
-      { rootMargin: "-45% 0px -45% 0px" }
-    );
-
-    targets.forEach((item) => observer.observe(item.section));
-  }
-}
-
-/*
- * Часы в углу: локальное время посетителя.
- * Обновляем раз в полминуты — чаще нет смысла, показываются минуты.
- */
-const astroDate = document.getElementById("astro-date");
-const astroTime = document.getElementById("astro-time");
-
-if (astroDate && astroTime) {
-  const pad = (value) => String(value).padStart(2, "0");
-
-  const renderClock = () => {
-    const now = new Date();
-
-    astroDate.textContent = `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()}`;
-    astroTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  };
-
-  renderClock();
-  window.setInterval(renderClock, 30000);
-}
-
-/*
- * Консоль в правой колонке: короткий цикл команд.
- * Строки набираются посимвольно, чтобы блок выглядел живым,
- * а не статичной картинкой.
- */
-const term = document.getElementById("term");
-
-if (term) {
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  const termScript = [
-    "$ python bot.py",
-    "  бот запущен",
-    "$ python parser.py --excel",
-    "  собрано 128 позиций",
-    "$ python report.py",
-    "  отчёт готов"
-  ];
-
-  let line = 0;
-  let char = 0;
-  let buffer = "";
-  let timer = 0;
-
-  const showAll = () => {
-    term.textContent = termScript.join("\n");
-  };
-
-  const tick = () => {
-    if (line >= termScript.length) {
-      timer = window.setTimeout(() => {
-        buffer = "";
-        line = 0;
-        char = 0;
-        term.textContent = "";
-        tick();
-      }, 2800);
-      return;
-    }
-
-    const text = termScript[line];
-
-    if (char < text.length) {
-      buffer += text[char];
-      char += 1;
-      term.textContent = buffer;
-      timer = window.setTimeout(tick, 42);
-      return;
-    }
-
-    buffer += "\n";
-    term.textContent = buffer;
-    line += 1;
-    char = 0;
-    timer = window.setTimeout(tick, 320);
-  };
-
-  /*
-   * Без анимации показываем сразу весь вывод: смысл блока не в печати,
-   * а в том, какие проекты здесь бывают.
-   */
-  const restart = () => {
-    window.clearTimeout(timer);
-
-    buffer = "";
-    line = 0;
-    char = 0;
-    term.textContent = "";
-
-    if (reduceMotion.matches) {
-      showAll();
-      return;
-    }
-
-    tick();
-  };
-
-  restart();
-  reduceMotion.addEventListener("change", restart);
-}
-
 /* ---------- Созвездие: звёзды складываются в имя ---------- */
 
+// Декоративная подпись только справа от текста. Шапка и ссылки
+// видны сразу и не зависят от загрузки слоя или полёта частиц.
 const constellation = document.getElementById("constellation");
+const title = document.querySelector(".brand__name");
 
-if (constellation && constellation.getContext) {
+if (title && constellation?.getContext("2d")) {
   const skyCtx = constellation.getContext("2d");
   const shape = document.createElement("canvas");
-  const shapeCtx = shape.getContext("2d");
+  const shapeCtx = shape.getContext("2d", { willReadFrequently: true });
   const prefersReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  const title = document.querySelector(".hero__title");
-  const TITLE_TEXT = title ? title.textContent.trim() : "painhahaha";
-
-  /* Небольшой сдвиг вправо: глифы рисуются чуть левее своего бокса. */
-  const TITLE_SHIFT_X = 3;
-
-  let width = 0;
-  let height = 0;
-  let dpr = 1;
-  let points = [];
-  let progress = 0;
-  let goal = 0;
-  let rafId = 0;
-  let lastTime = 0;
-  let resizeTimer = 0;
-  let titleRect = null;
-
+  const TITLE_TEXT = title.textContent.trim();
   const random = (min, max) => min + Math.random() * (max - min);
   const easeOut = (value) => 1 - (1 - value) ** 3;
-
-  /*
-   * Прямоугольник именно текста, а не блока: Range даёт точные границы
-   * букв, поэтому точки ложатся ровно в контур заголовка.
-   * Значение кэшируется и сбрасывается при прокрутке и ресайзе.
-   */
-  const getTitleRect = () => {
-    if (!title) return null;
-
-    if (!titleRect) {
-      const range = document.createRange();
-      range.selectNodeContents(title);
-
-      const rect = range.getBoundingClientRect();
-
-      if (rect.width < 2 || rect.height < 2) {
-        return null;
-      }
-
-      titleRect = rect;
-    }
-
-    return titleRect;
-  };
-
-  /*
-   * Точки снимаются с настоящего заголовка: буфер рисуется по размеру
-   * текста, а координаты нормализуются. Поэтому созвездие всегда
-   * попадает ровно в буквы, каким бы ни был экран.
-   */
-  const buildPoints = () => {
-    const rect = getTitleRect();
-
-    if (!rect) {
-      points = [];
-      return;
-    }
-
-    /*
-     * Контур рисуется теми же шрифтом, кеглем и трекингом, что у самого
-     * заголовка, иначе звёздные буквы не совпадают с ним по размеру.
-     */
-    const titleStyles = title
-      ? window.getComputedStyle(title)
-      : { fontSize: "", fontWeight: "", fontFamily: "", letterSpacing: "" };
-
-    const fontSize = parseFloat(titleStyles.fontSize) || rect.height * 0.8;
-    const fontWeight = titleStyles.fontWeight || "600";
-    const fontFamily = titleStyles.fontFamily || "system-ui, sans-serif";
-
-    // Запас по краям: текст рисуется целиком, даже если он шире своего бокса.
-    const bufferWidth = Math.max(160, Math.ceil(rect.width * 1.4));
-    const bufferHeight = Math.max(60, Math.ceil(rect.height * 1.9));
-    const scale = 2;
-
-    shape.width = bufferWidth * scale;
-    shape.height = bufferHeight * scale;
-
-    shapeCtx.setTransform(scale, 0, 0, scale, 0, 0);
-    shapeCtx.clearRect(0, 0, bufferWidth, bufferHeight);
-
-    shapeCtx.fillStyle = "#FFFFFF";
-    shapeCtx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
-    shapeCtx.textAlign = "center";
-    shapeCtx.textBaseline = "middle";
-
-    // Трекинг из CSS: без него буквы в буфере шире настоящих.
-    if ("letterSpacing" in shapeCtx && titleStyles.letterSpacing) {
-      shapeCtx.letterSpacing = titleStyles.letterSpacing;
-    }
-
-    shapeCtx.fillText(TITLE_TEXT, bufferWidth / 2, bufferHeight / 2);
-
-    const pixels = shapeCtx.getImageData(0, 0, shape.width, shape.height).data;
-    const step = 3;
-    const found = [];
-
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-
-    for (let y = 0; y < shape.height; y += step) {
-      for (let x = 0; x < shape.width; x += step) {
-        if (pixels[(y * shape.width + x) * 4 + 3] > 128) {
-          found.push({ x, y });
-
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-
-    if (!found.length || maxX === minX || maxY === minY) {
-      points = [];
-      return;
-    }
-
-    const spanX = maxX - minX;
-    const spanY = maxY - minY;
-    const stride = Math.max(1, Math.ceil(found.length / 1600));
-
-    points = found
-      .filter((_, index) => index % stride === 0)
-      .map((point) => ({
-        ux: (point.x - minX) / spanX,
-        uy: (point.y - minY) / spanY,
-        startX: random(0, width),
-        startY: random(0, height),
-        size: random(1, 2.4),
-        alpha: random(0.55, 1),
-        delay: random(0, 0.28)
-      }));
-  };
-
-  const render = (delta) => {
-    if (progress !== goal) {
-      const direction = goal > progress ? 1 : -1;
-      /*
-       * Сборка медленнее распада: звёзды успевают прочитаться как имя,
-       * а не сливаются в рывок. При «уменьшении движения» переход сразу.
-       */
-      const duration = prefersReduce.matches ? 1 : direction > 0 ? 820 : 700;
-
-      progress += (direction * delta) / duration;
-      progress = Math.max(0, Math.min(1, progress));
-
-      if (Math.abs(goal - progress) < 0.01) {
-        progress = goal;
-      }
-    }
-
-    /*
-     * Собралось — включаем настоящий шрифт. Пока идёт полёт,
-     * имя остаётся звёздным, чтобы не было двух версий сразу.
-     */
-    if (title) {
-      title.classList.toggle("is-formed", progress >= 0.85);
-    }
-
-    skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    skyCtx.clearRect(0, 0, width, height);
-
-    /*
-     * Цвет задаётся каждый кадр: без него fillRect красит чёрным,
-     * и точки просто растворяются в тёмном фоне.
-     */
-    skyCtx.fillStyle = "#FFFFFF";
-    skyCtx.globalCompositeOperation = "lighter";
-
-    const rect = getTitleRect();
-
-    if (!rect || !points.length) {
-      // Мерить нечего — показываем обычный текст, чтобы имя не пропало.
-      if (title) {
-        title.classList.add("is-formed");
-      }
-
-      return;
-    }
-
-    /*
-     * К финалу сборки звёзды уходят, а на их месте проявляется
-     * настоящий шрифт: две версии имени не должны спорить.
-     */
-    const settle = Math.max(0, Math.min(1, (progress - 0.7) / 0.3));
-
-    points.forEach((point) => {
-      // Волна: точки вступают не одновременно, а с небольшой задержкой.
-      const local = Math.max(0, Math.min(1, (progress - point.delay) / (1 - point.delay)));
-      const eased = easeOut(local);
-
-      const targetX = rect.left + point.ux * rect.width + TITLE_SHIFT_X;
-      const targetY = rect.top + point.uy * rect.height;
-
-      const x = point.startX + (targetX - point.startX) * eased;
-      const y = point.startY + (targetY - point.startY) * eased;
-
-      const alpha = point.alpha * Math.min(1, eased * 1.5) * (1 - settle);
-
-      /*
-       * Одна точка — одна звезда, без личного ореола: подсветка всего
-       * слоя идёт через CSS-фильтр, иначе буквы сливаются в пятно.
-       * В покое слой пуст: звёзды проявляются уже в движении.
-       */
-      skyCtx.globalAlpha = alpha;
-      skyCtx.fillRect(x, y, point.size, point.size);
-    });
-
-    skyCtx.globalAlpha = 1;
-    skyCtx.globalCompositeOperation = "source-over";
-  };
-
-  /*
-   * Кадры крутятся только пока идёт движение. Когда имя собрано,
-   * картинка остаётся на месте, и лишняя работа прекращается.
-   */
-  const loop = (time) => {
-    const delta = lastTime ? Math.min(64, time - lastTime) : 16;
-    lastTime = time;
-
-    render(delta);
-
-    rafId = progress === goal ? 0 : window.requestAnimationFrame(loop);
-  };
-
-  const kick = () => {
-    if (rafId) return;
-
-    lastTime = 0;
-    rafId = window.requestAnimationFrame(loop);
-  };
-
-  /* Переключает состояние: звёзды собраны в буквы или распущены. */
-  const setStarred = (active) => {
-    goal = active ? 1 : 0;
-
-    if (title) {
-      title.classList.toggle("is-starred", active && points.length > 0);
-    }
-
-    kick();
-  };
-
-  const setup = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth;
-    height = window.innerHeight;
-
-    constellation.width = Math.floor(width * dpr);
-    constellation.height = Math.floor(height * dpr);
-
-    buildPoints();
-    render(0);
-  };
-
-  setup();
-  kick();
-
-  /*
-   * Собираем сразу, без задержки: белого текста на экране не бывает,
-   * звёзды проявляются и слетаются в буквы с первого кадра.
-   */
-  setStarred(true);
-
-  window.addEventListener("resize", () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(() => {
-      titleRect = null;
-      setup();
-    }, 180);
-  });
-
-  let scrollTick = 0;
-
-  window.addEventListener(
-    "scroll",
-    () => {
-      titleRect = null;
-
-      /*
-       * Когда имя уже собрано, кадры не идут — после скролла его
-       * нужно перерисовать один раз на новом месте.
-       */
-      if (progress === goal) {
-        window.cancelAnimationFrame(scrollTick);
-        scrollTick = window.requestAnimationFrame(() => render(0));
-      }
-    },
-    { passive: true }
-  );
-
-  document.addEventListener("visibilitychange", () => {
-    if (prefersReduce.matches) return;
-
-    if (document.hidden) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-      return;
-    }
-
-    kick();
-  });
-}
-
-/* ---------- Звёзды, закручивающиеся вокруг QR ---------- */
-
-const swirlCanvas = document.getElementById("side-swirl");
-
-if (swirlCanvas && swirlCanvas.getContext) {
-  const swirlCtx = swirlCanvas.getContext("2d");
-  const prefersReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  /*
-   * Ядро сингулярности живёт в отдельном буфере: градиенты считаются
-   * один раз при изменении размера, а не в каждом кадре.
-   */
-  const core = document.createElement("canvas");
-  const coreCtx = core.getContext("2d");
-
+  let points = [];
+  let rafId = 0;
   let width = 0;
   let height = 0;
-  let dpr = 1;
-  let radius = 0;
-  let particles = [];
-  let rafId = 0;
-  let lastTime = 0;
-  let resizeTimer = 0;
-  let assembly = 0;
-  let assemblyGoal = 0;
+  let startedAt;
+  let formed = false;
 
-  // Картинка кода: по её прямоугольнику строится звёздный узор.
-  const qrImg = swirlCanvas.parentElement
-    ? swirlCanvas.parentElement.querySelector(".side__qr-img")
-    : null;
-
-  const TAU = Math.PI * 2;
-  const ARMS = 3;
-  const rand = (min, max) => min + Math.random() * (max - min);
-
-  /*
-   * Рукава: угол складывается из угла ветви и спирального загиба по
-   * радиусу, поэтому точки ложатся в плавные ветви, а не в пыль.
-   * sqrt даёт сгущение к центру — там и должно быть ярче всего.
-   */
-  const makeParticle = (anywhere) => {
-    const arm = Math.floor(Math.random() * ARMS);
-    const r = anywhere ? Math.sqrt(rand(0.04, 1)) : rand(0.94, 1);
-
-    return {
-      baseAngle: (arm / ARMS) * TAU + r * 2.6 + rand(-0.2, 0.2),
-      phase: rand(0, TAU),
-      radius: r,
-      speed: rand(0.9, 1.1),
-      fall: rand(0.011, 0.02),
-      size: rand(0.8, 2.1),
-      alpha: rand(0.25, 0.8)
-    };
-  };
-
-  /*
-   * Узор для сборки: узнаваемый QR на сетке 21×21 — три маркера по
-   * углам, их рамки и разреженные модули данных. «Шум» считается по
-   * формуле, а не случайно, поэтому картинка не меняется при ресайзе.
-   */
-  const buildQrTargets = () => {
-    const canvasBox = swirlCanvas.getBoundingClientRect();
-    const qrBox = qrImg ? qrImg.getBoundingClientRect() : null;
-
-    /*
-     * Узор привязан к фактическому прямоугольнику картинки, а не к
-     * центру канваса: подпись под кодом смещает картинку вверх, и
-     * старая привязка оставляла хвост из точек мимо QR.
-     */
-    const hasBox = qrBox && qrBox.width > 2 && canvasBox.width > 2;
-    const size = hasBox
-      ? Math.min(qrBox.width, qrBox.height)
-      : Math.min(width, height) * 0.4;
-    const originX = hasBox ? qrBox.left - canvasBox.left : width / 2 - size / 2;
-    const originY = hasBox ? qrBox.top - canvasBox.top : height / 2 - size / 2;
-    const cells = 21;
-    const cell = size / cells;
-    const targets = [];
-
-    const push = (gx, gy) => {
-      targets.push({
-        x: originX + (gx + 0.5) * cell,
-        y: originY + (gy + 0.5) * cell
-      });
-    };
-
-    const finder = (ox, oy) => {
-      for (let y = 0; y < 7; y += 1) {
-        for (let x = 0; x < 7; x += 1) {
-          const edge = x === 0 || x === 6 || y === 0 || y === 6;
-          const coreCell = x >= 2 && x <= 4 && y >= 2 && y <= 4;
-
-          if (edge || coreCell) push(ox + x, oy + y);
-        }
+  // Как в исходной визитке: снимаем точки с контура системного шрифта.
+  // Все координаты теперь локальные, поэтому скролл не требует перерисовки.
+  function buildPoints() {
+    shape.width = width;
+    shape.height = height;
+    const font = getComputedStyle(title).fontFamily;
+    shapeCtx.font = "650 100px " + font;
+    const size = width * 0.87 / shapeCtx.measureText(TITLE_TEXT).width * 100;
+    shapeCtx.font = "650 " + size + "px " + font;
+    shapeCtx.textAlign = "center";
+    shapeCtx.textBaseline = "middle";
+    shapeCtx.fillStyle = "#fff";
+    shapeCtx.fillText(TITLE_TEXT, width / 2, height / 2);
+    const pixels = shapeCtx.getImageData(0, 0, width, height).data;
+    const step = Math.max(2, Math.round(width / 170));
+    points = [];
+    for (let y = 0; y < height; y += step) {
+      for (let x = 0; x < width; x += step) {
+        if (pixels[(y * width + x) * 4 + 3] < 120) continue;
+        points.push({
+          x, y,
+          startX: random(0, width),
+          startY: random(0, height),
+          size: step * random(0.46, 0.75),
+          alpha: random(0.57, 1),
+          delay: random(0, 0.28)
+        });
       }
-    };
-
-    finder(0, 0);
-    finder(14, 0);
-    finder(0, 14);
-
-    for (let y = 0; y < cells; y += 1) {
-      for (let x = 0; x < cells; x += 1) {
-        const inFinder =
-          (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
-
-        if (inFinder) continue;
-        if ((x * 7 + y * 13) % 5 < 2) push(x, y);
-      }
-    }
-
-    return targets;
-  };
-
-  const build = () => {
-    const count = Math.round(Math.min(220, Math.max(120, radius * 1.1)));
-    const targets = buildQrTargets();
-
-    particles = Array.from({ length: count }, (_, index) => {
-      const particle = makeParticle(true);
-
-      particle.target = targets[index % targets.length];
-      particle.delay = rand(0, 0.5);
-
-      return particle;
-    });
-  };
-
-  /*
-   * От ядра оставлено только затемнение под кодом: светящиеся кольца
-   * читались как отдельная графика и спорили с роем. Градиент уходит
-   * в ноль без видимой границы, поэтому никакого круга не видно.
-   */
-  const buildCore = () => {
-    core.width = Math.max(1, Math.round(width * dpr));
-    core.height = Math.max(1, Math.round(height * dpr));
-
-    coreCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    coreCtx.clearRect(0, 0, width, height);
-
-    const cx = width / 2;
-    const cy = height / 2;
-    const r = radius;
-
-    const hole = coreCtx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.62);
-    hole.addColorStop(0, "rgba(0, 0, 0, 0.9)");
-    hole.addColorStop(0.5, "rgba(0, 0, 0, 0.62)");
-    hole.addColorStop(0.78, "rgba(0, 0, 0, 0.22)");
-    hole.addColorStop(1, "rgba(0, 0, 0, 0)");
-    coreCtx.fillStyle = hole;
-    coreCtx.fillRect(0, 0, width, height);
-  };
-
-  const render = (delta) => {
-    swirlCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    swirlCtx.clearRect(0, 0, width, height);
-
-    // Ядро — один drawImage из буфера вместо трёх градиентов в кадре.
-    swirlCtx.drawImage(core, 0, 0, width, height);
-
-    const cx = width / 2;
-    const cy = height / 2;
-    const dt = Math.min(50, delta) / 1000;
-
-    /*
-     * Сборка в QR: 0 — рой падает в воронку, 1 — звёзды стоят узором.
-     * Идём по времени, а не по доле за кадр, поэтому скорость перехода
-     * не зависит от частоты кадров.
-     */
-    if (assembly !== assemblyGoal) {
-      const direction = assemblyGoal > assembly ? 1 : -1;
-      const duration = direction > 0 ? 1.15 : 0.9;
-
-      assembly = Math.max(0, Math.min(1, assembly + (direction * dt) / duration));
-    }
-
-    swirlCtx.fillStyle = "#FFFFFF";
-    swirlCtx.globalCompositeOperation = "lighter";
-
-    particles.forEach((particle) => {
-      if (dt > 0) {
-        /*
-         * Дифференциальное вращение: внутренние орбиты обгоняют внешние.
-         * Рукава закручиваются сами, без рывков и пересборки.
-         */
-        particle.phase += dt * particle.speed * (0.14 + 0.3 / (particle.radius + 0.26));
-        particle.radius -= dt * particle.fall;
-
-        if (particle.radius < 0.19) {
-          /*
-           * Цель в узоре и задержка принадлежат самой частице, а не
-           * орбите: при рождении их надо перенести, иначе точка
-           * потеряет своё место в QR.
-           */
-          const target = particle.target;
-          const delay = particle.delay;
-
-          Object.assign(particle, makeParticle(false));
-
-          particle.target = target;
-          particle.delay = delay;
-        }
-      }
-
-      /*
-       * Гасим у обоих краёв: у горизонта событий и на внешней границе.
-       * Поэтому рождение и гибель частицы не видны — читается только
-       * плавный вток звёзд в воронку.
-       */
-      const fadeIn = Math.min(1, Math.max(0, (particle.radius - 0.19) / 0.24));
-      const fadeOut = Math.min(1, Math.max(0, (1 - particle.radius) / 0.14));
-
-      const angle = particle.baseAngle + particle.phase;
-      const rr = particle.radius * radius;
-
-      const spiralX = cx + Math.cos(angle) * rr;
-      const spiralY = cy + Math.sin(angle) * rr;
-
-      /*
-       * Плавное слияние двух состояний: пока идёт сборка, точка летит
-       * от своей орбиты к месту в узоре. Задержка у каждой своя, поэтому
-       * звёзды приходят волной, а не прыгают все разом.
-       */
-      const local = assembly <= 0
-        ? 0
-        : Math.min(1, Math.max(0, (assembly - particle.delay) / (1 - particle.delay)));
-      const eased = local * local * (3 - 2 * local);
-
-      const targetX = particle.target ? particle.target.x : spiralX;
-      const targetY = particle.target ? particle.target.y : spiralY;
-
-      const x = spiralX + (targetX - spiralX) * eased;
-      const y = spiralY + (targetY - spiralY) * eased;
-      const size = particle.size * (0.72 + fadeIn * 0.45 + eased * 0.35);
-
-      /*
-       * В узоре точка горит ровно: гашение у центра нужно только рою,
-       * иначе дальние частицы придут в буквы еле видимыми.
-       */
-      const spiralAlpha = particle.alpha * fadeIn * fadeOut;
-      const figureAlpha = Math.min(1, particle.alpha * 1.3);
-
-      swirlCtx.globalAlpha = spiralAlpha + (figureAlpha - spiralAlpha) * eased;
-      swirlCtx.fillRect(x, y, size, size);
-    });
-
-    swirlCtx.globalAlpha = 1;
-    swirlCtx.globalCompositeOperation = "source-over";
-  };
-
-  const loop = (time) => {
-    const delta = lastTime ? Math.min(50, time - lastTime) : 16;
-    lastTime = time;
-
-    render(delta);
-    rafId = window.requestAnimationFrame(loop);
-  };
-
-  const stop = () => {
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-  };
-
-  const start = () => {
-    stop();
-
-    if (!width || !height) return;
-
-    if (prefersReduce.matches) {
-      render(0);
-      return;
-    }
-
-    lastTime = 0;
-    rafId = window.requestAnimationFrame(loop);
-  };
-
-  /*
-   * Наведение запускает сборку: рой перестаёт падать в воронку и
-   * складывается в узор кода. Уход возвращает звёзды на орбиты.
-   */
-  const holder = swirlCanvas.parentElement;
-
-  if (holder) {
-    holder.addEventListener("pointerenter", () => {
-      assemblyGoal = 1;
-
-      if (prefersReduce.matches) {
-        assembly = 1;
-        render(0);
-      }
-    });
-
-    holder.addEventListener("pointerleave", () => {
-      assemblyGoal = 0;
-
-      if (prefersReduce.matches) {
-        assembly = 0;
-        render(0);
-      }
-    });
-  }
-
-  const resize = () => {
-    const box = swirlCanvas.getBoundingClientRect();
-
-    if (!box.width || !box.height) return;
-
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = box.width;
-    height = box.height;
-    radius = Math.min(width, height) / 2;
-
-    swirlCanvas.width = Math.max(1, Math.round(width * dpr));
-    swirlCanvas.height = Math.max(1, Math.round(height * dpr));
-
-    buildCore();
-    build();
-    render(0);
-
-    if (!rafId) start();
-  };
-
-  resize();
-
-  /*
-   * На телефоне курсора нет, наведение не сработает — там код
-   * собирается сам, сразу после загрузки страницы.
-   */
-  if (window.matchMedia("(hover: none)").matches) {
-    assemblyGoal = 1;
-
-    if (prefersReduce.matches) {
-      assembly = 1;
-      render(0);
     }
   }
 
-  window.addEventListener("resize", () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(resize, 200);
-  });
+  function render(time) {
+    startedAt ??= time;
+    const progress = formed || prefersReduce.matches ? 1 : Math.min(1, (time - startedAt) / 820);
+    skyCtx.clearRect(0, 0, width, height);
+    skyCtx.fillStyle = "#fff";
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      stop();
-      return;
+    for (const point of points) {
+      const local = Math.max(0, (progress - point.delay) / (1 - point.delay));
+      const eased = easeOut(local);
+      const x = point.startX + (point.x - point.startX) * eased;
+      const y = point.startY + (point.y - point.startY) * eased;
+      skyCtx.globalAlpha = point.alpha * Math.min(1, eased * 1.5);
+      skyCtx.fillRect(x, y, point.size, point.size);
     }
+    formed = progress === 1;
+    rafId = formed ? 0 : requestAnimationFrame(render);
+  }
 
-    start();
-  });
+  function setup() {
+    cancelAnimationFrame(rafId);
+    width = constellation.clientWidth;
+    height = constellation.clientHeight;
+    if (!width || !height || !shapeCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    constellation.width = Math.round(width * dpr);
+    constellation.height = Math.round(height * dpr);
+    skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildPoints();
+    render(performance.now());
+  }
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(setup).observe(constellation);
+  } else {
+    setup();
+    window.addEventListener("resize", setup);
+  }
+  prefersReduce.addEventListener("change", setup);
 }
+
+
+/* ---------- Приёмник Telegram: галактика ↔ неподвижный PNG ---------- */
+function setupQrReceiver(figure) {
+  const img = figure.querySelector(".side__qr-img");
+  const button = figure.querySelector(".qr-receiver");
+  const field = button.querySelector(".qr-field");
+  const hint = button.querySelector(".qr-hint");
+  const enabled = matchMedia("(min-width: 60em) and (min-height: 32em) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  let frame = 0;
+  let visible = false;
+  let last = 0;
+  let amount = 0;
+  let velocity = 0;
+  let hovered = false;
+  let keyboard = false;
+  let seconds = 0;
+  let failed = false;
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const ease = n => {
+    const u = clamp(n);
+    return u * u * (3 - 2 * u);
+  };
+
+  function stopFrames() {
+    cancelAnimationFrame(frame);
+    frame = last = 0;
+  }
+
+  function useStatic() {
+    stopFrames();
+    img.style.opacity = "";
+    amount = velocity = 0;
+    hovered = keyboard = false;
+    button.hidden = true;
+    button.removeAttribute("data-phase");
+  }
+
+  function restoreImage() {
+    if (failed) return;
+    failed = true;
+    useStatic();
+    // Статичная копия того же PNG на случай ошибки загрузки assets/tg-qr.png.
+    // При смене адреса заменять вместе с файлом.
+    img.src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkQAAAJEAQAAAADfmwb3AAADHklEQVR4nO2dXXKsIBBGoeu+OzvI/nc3roBbIij4k3xmJhHNOQ8TETwVXrqotkEf3Hvo7U0i5zBpYNLApIFJA5MGJg1MGpg0MF3X5MLA6m6X7q16u+3BITxbnJ1hksCkgUkD02+b/qW/3bO46YefUF+VrAc3OjvDJIFJA5MGphNNfuQx3ej9GKP9cK/s2Brc+uxexF4VTGDSwKSBSeNvrMfXpKV4/xh+0qLb10vx5mdnmCQwaWDSwNROHHdDzPauG7IqXXB+CuY//j8ZJglMGpg0MN0ijoeN7rgUD8OifJEVD5eYnWGSwKSBSQPTWXG8315sx/W4H3/mvMrm4BZnZ5gkMGlg0sB0ThwPe91pPV4RrjM7wySBSQOTBqbfNrlUIR5rwPNV6qruRT55lvpxEUwamDQwadzb5MYAHZ7TVdXMQdplqmb5GHFcBJMGJg1MGvc2uTlcl0F6cbUb24veFmdnmCQwaWDSwHRWfrz3RS48beXMbzcjqQIxVq7EcbkWMTQ8O8MkgUkDkwamc+K4n9qpLCVSveIMRXMsWnnUe4NanJ1hksCkgUkD01l5lUyZPonkhIubmovkCnmVY9jB8ftg0sCkgem6JjcluKsDDncKVNzyvEPy44ex44/sgEkDkwamm5i6EOLpV3GdPR+CFab3nKmZX3HOR2ldYXYvYa89XoBJA5MGJo17m9wqh1JdCcvzBOtxEUwamDQwadzb5MIeqX9Ogz+nZhXbiePHsIPj98GkgUkD09VNfsljtTz3/iM1FyeR/9T/9A7sLZYBTBqYNDBpYHr9e0DVqeNh6k1X82FZ1B0ewQ6N/gxMGpg0MN3i3FpfR/S88SdtEMpV4/5KszNMEpg0MGlgOjGOL0gbf+Zza/syhM9f72x5doZJApMGJg1MLZm6VIboxvLC6lSVeK98AXq52R3DDo7fB5MGJg1MGn/9e0CP4iOdcXk+J1dYj38D+85Dm2DSwKSB6T778hPz8YfVRs+wLD7Mg6k7lDF96Bdg0sCkgem6Jr/7KaCD9C3OzjBJYNLApIFJA5MGJg1MGpg0MGm8L6/yH+jX3Kgg8u4SAAAAAElFTkSuQmCC";
+  }
+
+  img.addEventListener("error", restoreImage, { once: true });
+  if (img.complete && !img.naturalWidth) {
+    restoreImage();
+    return;
+  }
+
+  const ctx = field.getContext("2d");
+  const mask = document.createElement("canvas");
+  // Данный файл: 25×25 ячеек плюс поля по две ячейки с каждой стороны.
+  const grid = 29;
+  const pitch = field.width / grid;
+  const side = field.width;
+  mask.width = mask.height = grid;
+  const ink = mask.getContext("2d");
+  if (!ctx || !ink || !("IntersectionObserver" in window)) return;
+  const dust = document.createElement("canvas");
+  dust.width = dust.height = side;
+  const haze = dust.getContext("2d");
+  if (!haze) return;
+  const tilt = -.46;
+  const cos = Math.cos(tilt);
+  const sin = Math.sin(tilt);
+  const spiral = r => 1.4 * (1 - r) - 1.3 * Math.log(r + .12);
+  let stars;
+
+  // Мелкая пыль рассчитана один раз. В ней две размытые ветви;
+  // отдельные звёзды ниже движутся независимо и быстрее у центра.
+  function seedDust() {
+    const center = side / 2;
+    const glow = haze.createRadialGradient(center, center, 0, center, center, center);
+    glow.addColorStop(0, "#09090c");
+    glow.addColorStop(.065, "#121217");
+    glow.addColorStop(.11, "#dcdce263");
+    glow.addColorStop(.24, "#bdbdcb20");
+    glow.addColorStop(.65, "#94949f08");
+    glow.addColorStop(1, "transparent");
+    haze.fillStyle = glow;
+    haze.fillRect(0, 0, side, side);
+    haze.fillStyle = "#eeeeff";
+    for (let i = 0; i < 4200; i++) {
+      const r = .09 + Math.random() * .89;
+      const angle = spiral(r) + i % 2 * Math.PI + (Math.random() - Math.random()) * 1.32;
+      const width = .6 + Math.random() * 1.8;
+      haze.globalAlpha = (.08 + Math.random() * .5) * (1 - r);
+      haze.fillRect(center + Math.cos(angle) * center * r, center + Math.sin(angle) * center * r, width, width);
+    }
+  }
+
+  function prepare() {
+    // Белые участки настоящего QR становятся целями звёзд. Все ячейки,
+    // включая поля и углы, летят вместе, без отдельной отрисовки рамки.
+    ink.imageSmoothingEnabled = false;
+    ink.drawImage(img, 0, 0, grid, grid);
+    ctx.imageSmoothingEnabled = false;
+
+    seedDust();
+    stars = [];
+    for (let row = 0; row < grid; row++) {
+      for (let col = 0; col < grid; col++) {
+        const depth = Math.random();
+        stars.push({
+          col, row, depth,
+          age: Math.random(),
+          drift: .018 + Math.random() * .024,
+          offset: Math.random() < .24 ? Math.random() * Math.PI * 2 :
+            Math.round(Math.random()) * Math.PI + (Math.random() - Math.random()) * 1.08,
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.5 + Math.random() * 2.25
+        });
+      }
+    }
+  }
+
+  // Одна координата для обоих направлений. У звёзд нет второго набора
+  // позиций: смена знака скорости не меняет ни орбиту, ни место в сетке.
+  function paint(p) {
+    const k = ease(p / .96);
+    const bend = .78 * k * (1 - k);
+    const clock = seconds;
+    const rotation = clock * .23;
+    const cx = side * .5;
+    const cy = side * .42;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, side, side);
+    if (p < .51) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      ctx.scale(.95, .63);
+      ctx.rotate(rotation);
+      ctx.imageSmoothingEnabled = true;
+      ctx.globalAlpha = 1 - ease(p / .51);
+      ctx.drawImage(dust, -side / 2, -side / 2);
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = "lighter";
+    for (const s of stars) {
+      const r = 1 - (s.age + clock * s.drift) % 1;
+      const flicker = Math.sin(s.phase + clock * s.speed);
+      const angle = rotation + spiral(r) + s.offset + .09 * Math.sin(s.phase + clock * .68);
+      const px = side * .475 * r * Math.cos(angle);
+      const py = side * .315 * r * Math.sin(angle);
+      const sx = cx + px * cos - py * sin;
+      const sy = cy + px * sin + py * cos;
+      const fade = Math.max(0, Math.min(1, (r - .075) * 11, (1 - r) * 8));
+      const light = fade * (.45 + .42 * s.depth) * (.77 + .23 * flicker);
+      const radius = 1.2 + 2.2 * s.depth + .55 * flicker;
+      const dx = (s.col + .5) * pitch - sx;
+      const dy = (s.row + .5) * pitch - sy;
+      const size = radius + (pitch - radius) * k * k * k;
+      const x = sx + dx * k - dy * bend - size / 2;
+      const y = sy + dy * k + dx * bend - size / 2;
+      ctx.globalAlpha = light + (1 - light) * k;
+      ctx.drawImage(mask, s.col, s.row, 1, 1, x, y, size, size);
+    }
+
+    // Сводим последние доли движения с самим PNG: без инверсии,
+    // диагонального проявления и второго шага для белой подложки.
+    if (p > .84) {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = ease((p - .84) / .16);
+      ctx.drawImage(img, 0, 0, side, side);
+    }
+    if (!img.style.opacity) img.style.opacity = "0";
+    const label = String(1 - ease(p / .21));
+    if (hint.style.opacity !== label) hint.style.opacity = label;
+  }
+
+  function tick(now) {
+    frame = 0;
+    if (!enabled.matches) return useStatic();
+    if (!visible || document.hidden || button.hidden) return;
+    const hold = hovered || keyboard;
+    const dt = last ? Math.min(64, Math.max(0, now - last)) : 0;
+    if (!hold && !amount && last && dt < 32) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    last = now;
+
+    // Небольшое торможение при реверсе. Полный путь занимает около 1,6 с.
+    const direction = hold ? 1 : -1;
+    velocity += (direction - velocity) * (1 - Math.exp(-dt / 48));
+    amount = clamp(amount + velocity * dt / 1550);
+    if (!amount || amount === 1) velocity = 0;
+    seconds += dt / 1000 * (1 - ease(amount / .55));
+
+    if (hold && amount === 1) {
+      stopFrames();
+      field.hidden = hint.hidden = true;
+      img.style.opacity = "";
+      button.dataset.phase = "ready";
+      return;
+    }
+
+    const phase = hold ? "assembling" : amount ? "dispersing" : "idle";
+    if (button.dataset.phase !== phase) button.dataset.phase = phase;
+    try {
+      paint(amount);
+      if (field.hidden) field.hidden = hint.hidden = false;
+      frame = requestAnimationFrame(tick);
+    } catch {
+      useStatic();
+    }
+  }
+
+  function updateMotion() {
+    if (!enabled.matches) return useStatic();
+    if (!visible || document.hidden || button.hidden) {
+      stopFrames();
+      return;
+    }
+    if ((hovered || keyboard) && button.dataset.phase === "ready") return;
+    if (!frame) tick(performance.now());
+  }
+
+  function sync() {
+    useStatic();
+    if (failed || !enabled.matches || !img.complete || !img.naturalWidth) return;
+    try {
+      if (!stars) prepare();
+      img.style.opacity = "0";
+      button.hidden = false;
+      button.dataset.phase = "idle";
+      hovered = figure.matches(":hover");
+      updateMotion();
+    } catch {
+      useStatic();
+    }
+  }
+
+  const observer = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    hovered = visible && figure.matches(":hover");
+    updateMotion();
+  });
+  observer.observe(img);
+  document.addEventListener("visibilitychange", updateMotion);
+  figure.addEventListener("pointerenter", () => { hovered = true; updateMotion(); });
+  figure.addEventListener("pointerleave", () => { hovered = false; updateMotion(); });
+  button.addEventListener("focus", () => { keyboard = button.matches(":focus-visible"); updateMotion(); });
+  button.addEventListener("blur", () => { keyboard = false; updateMotion(); });
+  button.addEventListener("pointerdown", () => { keyboard = false; updateMotion(); });
+  button.addEventListener("keydown", () => { keyboard = true; updateMotion(); });
+  img.addEventListener("load", sync, { once: true });
+  enabled.addEventListener("change", sync);
+  sync();
+}
+
+document.querySelectorAll(".side__qr").forEach(setupQrReceiver);
+
+/* Пасхалка: звезда рядом с именем. Нет таймеров и фонового цикла. */
+(() => {
+  const star = document.querySelector(".masthead .brand > .brand__star");
+  if (!star || document.getElementById("bsa-star")) return;
+
+  const trigger = document.createElement("button");
+  trigger.id = "bsa-star";
+  trigger.type = "button";
+  trigger.setAttribute("aria-label", "Показать созвездие");
+  trigger.setAttribute("aria-controls", "bsa-sky");
+  trigger.setAttribute("aria-expanded", "false");
+  // Зона касания 44 × 44, положение исходного значка и текста не меняется.
+  trigger.style.cssText = `
+    display:grid;place-items:center;flex:none;width:44px;height:44px;
+    margin:calc(.775rem - 22px);padding:0;border:0;border-radius:50%;
+    cursor:pointer;appearance:none;background:transparent;color:inherit;
+    outline-offset:-4px`;
+
+  const note = document.createElement("span");
+  note.id = "bsa-sky";
+  note.hidden = true;
+  note.setAttribute("role", "note");
+  // В шапке это третий элемент потока, а не всплывающая карточка.
+  // Если навигации тесно, созвездие занимает свою собственную строку.
+  const header = star.closest(".masthead");
+  const layout = document.createElement("style");
+  layout.textContent = `
+    #bsa-sky:not([hidden]) {
+      display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+      gap:.3rem clamp(.4rem,.8vw,.9rem);line-height:1.42;max-width:100%;
+    }
+    #bsa-sky svg { display:block;width:clamp(7rem,13vw,10.5rem);height:auto }
+    #bsa-sky small { display:block;font-size:.81rem;color:#c1c2ce }
+    #bsa-sky strong { font-size:.96rem;font-weight:600 }
+    @media (max-width:66em) {
+      .masthead[data-bsa-open] { flex-wrap:wrap }
+      .masthead[data-bsa-open] > .brand { min-height:calc(5.5rem - 1px) }
+      #bsa-sky:not([hidden]) { order:1;flex:0 0 100%;padding-bottom:1rem }
+      #bsa-sky svg { width:clamp(6rem,33vw,10rem) }
+    }
+    @media (max-width:49.99em) {
+      .masthead[data-bsa-open] > .brand { min-height:calc(4.5rem - 1px) }
+    }`;
+  document.head.append(layout);
+
+  const lines = [
+    "57,15 23,18 20,55 49,56 60,46 52,35 22,34",
+    "81,15 79,54 100,56 121,53 122,14",
+    "100,56 101,18",
+    "145,56 166,13 187,54",
+    "180,39 154,38"
+  ];
+  const paths = lines.map(points =>
+    `<polyline points="${points}" fill="none" stroke="#b3c2e0" stroke-width="1.1" pathLength="1"/>`);
+  const dots = [...new Set(lines.join(" ").split(" "))].map((point, i) => {
+    const r = i % 4 === 0 ? 6 : 3.8;
+    return `<g transform="translate(${point})"><use href="#star" x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" fill="#fff"/></g>`;
+  });
+  note.innerHTML = `
+    <svg aria-hidden="true" viewBox="0 0 206 70">
+      <path d="M7 39h.1M26 5h.2M37 24h.1M11 59h.2M72 8h.4M68 28h.1M40 64h.1M94 41h.2M121 64h.1M138 28h.3M163 62h.2M180 11h.2M201 44h.4M129 31h.1M108 7h.1M158 50h.2M76 61h.1M47 48h.1M112 25h.2M195 19h.3" stroke="#ffffff72" stroke-linecap="round" stroke-width="1.1"/>
+      ${paths.join("")}${dots.join("")}
+    </svg>
+    <span><small>Бюро штатных аномалий</small><strong>Делаем красиво.</strong></span>`;
+
+  star.replaceWith(trigger);
+  trigger.append(star);
+  trigger.closest(".brand").after(note);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const stop = () => note.getAnimations?.({subtree:true}).forEach(a => a.cancel());
+
+  function close() {
+    stop();
+    note.hidden = true;
+    header.removeAttribute("data-bsa-open");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-label", "Показать созвездие");
+    trigger.removeAttribute("aria-describedby");
+    document.removeEventListener("click", outside);
+    document.removeEventListener("focusin", outside);
+    document.removeEventListener("keydown", escape);
+    reduce.removeEventListener("change", stop);
+  }
+  function outside(e) {
+    // При клике не сдвигать ссылку под указателем до её активации.
+    if (e.type === "focusin" && !e.target.matches(":focus-visible")) return;
+    if (!trigger.contains(e.target) && !note.contains(e.target)) close();
+  }
+  function escape(e) {
+    if (e.key === "Escape") close();
+  }
+
+  trigger.addEventListener("click", () => {
+    if (!note.hidden) return close();
+    header.setAttribute("data-bsa-open", "");
+    note.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    trigger.setAttribute("aria-label", "Скрыть созвездие");
+    trigger.setAttribute("aria-describedby", note.id);
+    document.addEventListener("click", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    reduce.addEventListener("change", stop);
+    if (reduce.matches || !note.animate) return;
+    note.querySelectorAll("polyline").forEach((line, i) => {
+      line.animate([{strokeDasharray:"1 1",strokeDashoffset:1},{strokeDasharray:"1 1",strokeDashoffset:0}],
+        {duration:[625,550,285,520,250][i],delay:[0,175,320,350,610][i],fill:"backwards",easing:"ease-out"});
+    });
+    note.querySelectorAll("g").forEach((dot, i) => {
+      dot.animate([{opacity:.3},{opacity:1}], {duration:420,delay:i*27,fill:"backwards"});
+    });
+  });
+})();
