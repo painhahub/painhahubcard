@@ -18,7 +18,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308080A'/%3E%3Ctext x='16' y='23' font-family='system-ui,sans-serif' font-size='17' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3Ep%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="project-start.css">
-<link rel="stylesheet" href="project-lead.css?v=release-1">
+<link rel="stylesheet" href="project-lead.css?v=release-2">
 <link rel="stylesheet" href="button-cats.css?v=3">
 </head>
 <body>
@@ -243,14 +243,14 @@
         <label class="project-start__label" for="project-draft">Черновик первого сообщения</label>
         <textarea id="project-draft" class="project-start__draft" rows="4" maxlength="3000" aria-describedby="project-draft-note" autocomplete="off" spellcheck="false">Привет! Я регулярно свожу данные из нескольких файлов Excel. Можно сделать так, чтобы на выходе сразу получался готовый отчёт?</textarea>
         <p class="project-start__note" id="project-draft-note">Поправьте черновик, если нужно. Отправка начинается только по кнопке.</p>
-        <fieldset class="project-lead__fields" id="project-contact-fields" hidden>
+        <fieldset class="project-lead__fields" id="project-contact-fields" disabled>
           <label class="project-start__label" for="project-contact">Куда ответить?</label>
           <input id="project-contact" class="project-lead__contact" name="contact" type="text" maxlength="240" required aria-describedby="project-contact-channels project-contact-note" placeholder="@имя, номер или ссылка на профиль">
           <p id="project-contact-channels">Telegram, WhatsApp, ВКонтакте или другая соцсеть.</p>
           <p id="project-contact-note">Текст заявки и контакт передаются мне через Telegram-бота. Не указывайте пароли или данные, не относящиеся к задаче.</p>
         </fieldset>
         <div class="project-start__actions">
-          <button type="submit" class="link link--primary project-lead__send" id="project-send" hidden>Оставить заявку</button>
+          <button type="submit" class="link link--primary project-lead__send" id="project-send" disabled aria-describedby="project-lead-availability">Оставить заявку</button>
           <button type="button" class="link project-start__copy button-kitten button-kitten--copy" hidden>Скопировать текст<svg class="button-kitten__scene" viewBox="0 0 64 35" aria-hidden="true" focusable="false">
               <rect class="kitten-copy-sheet kitten-copy-sheet--back" x="9" y="9" width="13" height="15" rx="2"/>
               <g class="kitten-copy-lift">
@@ -273,6 +273,7 @@
           </a>
         </div>
         <p class="project-start__feedback" role="status" aria-atomic="true" hidden></p>
+        <p class="project-lead__result" id="project-lead-availability">Отправка с сайта пока недоступна. Можно скопировать текст и написать в Telegram.</p>
         <p class="project-lead__result" id="project-lead-result" role="status" aria-atomic="true" hidden></p>
       </form>
     </section>
@@ -324,7 +325,7 @@
 <script src="app.js?v=meteor-trails-3"></script>
 <script src="project-start.js"></script>
 <script src="project-questions.js?v=release-1"></script>
-<script src="project-lead.config.js?v=release-1"></script>
-<script src="project-lead.js?v=release-1"></script>
+<script src="project-lead.config.js?v=release-2"></script>
+<script src="project-lead.js?v=release-2"></script>
 </body>
 </html>

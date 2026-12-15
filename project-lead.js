@@ -9,31 +9,37 @@
         url.pathname === "/" && !url.search && !url.hash &&
         !/^(127\.0\.0\.1|localhost|\[::1\])$/i.test(url.hostname)) base = url.origin;
   } catch { /* Direct contact and copy remain available. */ }
-  if (!base) return;
   const draft = document.getElementById("project-draft");
   const contact = document.getElementById("project-contact");
   const submit = document.getElementById("project-send");
   const result = document.getElementById("project-lead-result");
   const fields = document.getElementById("project-contact-fields");
+  const availability = document.getElementById("project-lead-availability");
+  let ready = false;
   let sent;
   function report(message, state) {
     result.textContent = message;
     result.dataset.state = state;
     result.hidden = false;
   }
-  fetch(base + "/api/lead-status", {cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(3000)})
-    .then(response => response.ok ? response.json() : null)
-    .then(info => {
-      if (info?.available === true && info.demo === false) {
-        fields.hidden = false;
-        submit.hidden = false;
-      }
-    }).catch(() => {});
+  if (base) {
+    fetch(base + "/api/lead-status", {cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(3000)})
+      .then(response => response.ok ? response.json() : null)
+      .then(info => {
+        if (info?.available === true && info.demo === false) {
+          ready = true;
+          fields.disabled = false;
+          submit.disabled = false;
+          submit.removeAttribute("aria-describedby");
+          availability.hidden = true;
+        }
+      }).catch(() => {});
+  }
   draft.addEventListener("input", () => draft.setCustomValidity(""));
   contact.addEventListener("input", () => contact.setCustomValidity(""));
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (submit.disabled) return;
+    if (!ready || submit.disabled) return;
     const message = draft.value.trim();
     const reply = contact.value.trim();
     if (!message) {

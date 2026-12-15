@@ -6,7 +6,9 @@
 .project-lead__result[data-state=error]{color:#ffb8a8}
 .project-lead__result[data-state=success]{color:#d2f0db}
 .project-lead__send.link--primary{color:#101014}
-.project-lead__send:disabled{opacity:.55;cursor:wait}
+.project-lead__send:disabled{opacity:.65;cursor:not-allowed}
+#project-lead[aria-busy=true] .project-lead__send:disabled{cursor:wait}
+.project-lead__fields:disabled .project-lead__contact{opacity:.72;cursor:not-allowed}
 #project-lead [hidden]{display:none}
 #project-lead :focus-visible{outline:2px solid #bdd5ff;outline-offset:3px}
 .field-notes{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.35fr);gap:clamp(24px,6vw,88px);align-items:start}
