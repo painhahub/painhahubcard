@@ -150,6 +150,45 @@
           <p>Написал скрипт на Python. Он находит нужные столбцы, пропускает пустые ячейки и считает, сколько раз встречается каждое значение.</p>
           <p class="project__result"><strong>Результат</strong>Отдельный файл Excel со сводкой и детализацией.</p>
 
+          <details class="case-more" id="excel-demo" hidden>
+            <summary class="button-kitten button-kitten--cells">Попробовать на примере<svg class="button-kitten__scene" viewBox="0 0 64 35" aria-hidden="true" focusable="false">
+              <rect class="kitten-cell kitten-cell--one" x="6" y="21" width="7" height="6" rx="1"/>
+              <rect class="kitten-cell kitten-cell--two" x="14" y="21" width="7" height="6" rx="1"/>
+              <rect class="kitten-cell kitten-cell--three" x="22" y="21" width="7" height="6" rx="1"/>
+              <g class="button-kitten__cat">
+                <path d="M47 29c8 2 14-1 14-6 0-3-3-4-5-2-2 2 2 3-1 5-2 1-4 1-7 0Z" fill="#c77749" stroke="#ffe0ad"/>
+                <path d="M31 23c-1 3-4 4-4 7 0 2 4 3 6 2h13c6-1 8-7 3-11Z" fill="#eaa365" stroke="#ffe0ad"/>
+                <path d="M28 15c-2-3-2-7-2-10 4 0 9 2 10 5 3-1 5-1 7 0 1-4 4-5 8-6 2 3 1 8 0 11 3 2 3 6 1 9-4 5-17 5-22 0-2-2-4-6-2-9Z" fill="#eaa365" stroke="#ffe0ad"/>
+                <path d="m35 11 2 5 1-5m3 0-1 5 3-5m-13 9 4 1m12-1 4-2m-14 3h1m6 0h1m-6 3 1 1 2-1" fill="none" stroke="#6b3829" stroke-width="1.15" stroke-linecap="round"/>
+                <path class="button-kitten__paw" d="M32 29c-4 1-7 2-12 0-2-1-3-3-1-4 2-1 6 1 10-1"/>
+              </g>
+            </svg></summary>
+            <div class="workbook">
+              <div class="workbook__heading">
+                <h4>Что заказывали чаще?</h4>
+                <svg class="merge" aria-hidden="true" viewBox="0 0 42 22" fill="currentColor">
+                  <use href="#star" x="0" y="2" width="10" height="10"/>
+                  <use href="#star" x="14" y="4" width="14" height="14"/>
+                  <use href="#star" x="32" y="10" width="10" height="10"/>
+                </svg>
+              </div>
+              <p class="workbook__note">Вымышленные заявки за три дня.</p>
+
+              <div id="excel-view">
+                <div class="sheet-picker" role="radiogroup" aria-label="Листы с заявками">
+                  <label><input type="radio" name="example-day" aria-label="Понедельник" checked><span>Пн</span></label>
+                  <label><input type="radio" name="example-day" aria-label="Вторник"><span>Вт</span></label>
+                  <label><input type="radio" name="example-day" aria-label="Среда"><span>Ср</span></label>
+                </div>
+                <p class="workbook__status" role="status" hidden></p>
+                <table class="sheet">
+                  <thead><tr><th scope="col">№</th><th scope="col">Тип заявки</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+              <button class="workbook__action" type="button" aria-controls="excel-view">Собрать сводку</button>
+            </div>
+          </details>
         </article>
 
         <article class="project">
@@ -167,6 +206,280 @@
           <p>Доработал Android-клиент и адаптировал открытый проект для Windows, добавив удобную настройку прокси через QR-код.</p>
           <p class="project__result"><strong>Результат</strong>Когда компьютер и телефон в одной сети Wi-Fi, приложение на компьютере показывает QR-код с настройками. Его можно отсканировать телефоном.</p>
 
+          <details class="case-more" id="proxy-steps">
+            <summary class="button-kitten button-kitten--scanner">Настройка в три шага<svg class="button-kitten__scene" viewBox="0 0 64 35" aria-hidden="true" focusable="false">
+              <g class="kitten-scan-target">
+                <path d="M7 17v-6h6m8 0h6v6m0 8v6h-6m-8 0H7v-6" fill="none" stroke="#85c5fa" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="m14 21 3-3 3 3-3 3Z" fill="#b9ddff"/>
+              </g>
+              <path class="kitten-scan-light" d="M9 15h16"/>
+              <g class="button-kitten__cat">
+                <path d="M48 28c6 4 12 1 12-4 0-2-3-4-4-2-2 1 1 4-1 5-2 1-4 0-6-1Z" fill="#808fa4" stroke="#d7e3ef"/>
+                <path d="M33 24c-4 6-1 9 4 9h11c6-1 6-6 3-10Z" fill="#dee8ed" stroke="#8fa8c3"/>
+                <path d="M30 14c-1-2-2-5 1-8 2 0 6 1 7 3 2-1 6-1 8 0 2-3 7-3 8-1 1 2 0 5-1 7 2 2 3 6 1 9-4 7-20 7-24 0-2-3-3-7 0-10Z" fill="#e7edf1" stroke="#8fa8c3"/>
+                <path d="M30 8q5 1 5 5m18-5q-5 1-5 5" fill="none" stroke="#96a7bf" stroke-width="1.35" stroke-linecap="round"/>
+                <path d="M35 21q1-2 2.5 0m7 0q1-2 2.5 0m-8 3 1 1 1-1" fill="none" stroke="#435674" stroke-width="1.12" stroke-linecap="round"/>
+                <path class="button-kitten__paw" d="M32 29c-4 1-8 2-11-1-1-1-1-3 1-3 2 0 5 1 8-1"/>
+              </g>
+            </svg></summary>
+            <figure class="transfer" id="proxy-scene" data-state="poster">
+              <svg class="transfer__stage" id="transfer-stage" viewBox="0 0 620 324" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="room" cx=".35" cy=".59" r=".75">
+                    <stop stop-color="#4c5161"/><stop offset=".48" stop-color="#242733"/><stop offset="1" stop-color="#08090e"/>
+                  </radialGradient>
+                  <linearGradient id="wood" x2="0" y2="1">
+                    <stop stop-color="#2b2d36"/><stop offset=".08" stop-color="#393b47"/><stop offset="1" stop-color="#111217"/>
+                  </linearGradient>
+                  <linearGradient id="metal" x2="1" y2=".84">
+                    <stop stop-color="#a1a5b1"/><stop offset=".08" stop-color="#333541"/>
+                    <stop offset=".43" stop-color="#10121b"/><stop offset=".77" stop-color="#6b6d79"/><stop offset="1" stop-color="#20212b"/>
+                  </linearGradient>
+                  <linearGradient id="foot">
+                    <stop stop-color="#292c36"/><stop offset=".22" stop-color="#767a85"/><stop offset=".83" stop-color="#373943"/><stop offset="1" stop-color="#23262e"/>
+                  </linearGradient>
+                  <linearGradient id="rim" x2=".28" y2="1">
+                    <stop stop-color="#f6f7fb"/><stop offset=".16" stop-color="#676d79"/><stop offset=".51" stop-color="#262932"/>
+                    <stop offset=".88" stop-color="#afb1ba"/><stop offset="1" stop-color="#4a4b56"/>
+                  </linearGradient>
+                  <linearGradient id="glass" x2=".94" y2=".46">
+                    <stop stop-color="#fff" stop-opacity=".24"/><stop offset=".51" stop-color="#fff" stop-opacity=".02"/>
+                    <stop offset=".52" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="wallpaper" x2=".18" y2="1">
+                    <stop stop-color="#575c72"/><stop offset=".6" stop-color="#3b4056"/><stop offset="1" stop-color="#1b1e2b"/>
+                  </linearGradient>
+                  <linearGradient id="ribbon" x2=".36" y2="1">
+                    <stop stop-color="#a6aec4"/><stop offset=".62" stop-color="#414961"/><stop offset="1" stop-color="#1a2030"/>
+                  </linearGradient>
+                  <linearGradient id="scanner" x2="0" y2="1">
+                    <stop stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".64"/>
+                  </linearGradient>
+                  <radialGradient id="shadow">
+                    <stop stop-color="#030307" stop-opacity=".96"/><stop offset="1" stop-color="#030307" stop-opacity="0"/>
+                  </radialGradient>
+                  <!-- Отражения дисплея и холодный свет из окна слева. -->
+                  <linearGradient id="slats" x2=".95" y2=".45">
+                    <stop stop-color="#b3cbf6" stop-opacity=".25"/><stop offset="1" stop-color="#889cd0" stop-opacity="0"/>
+                  </linearGradient>
+                  <radialGradient id="lamp" cx="0" cy=".45" r=".93">
+                    <stop stop-color="#ccdcff" stop-opacity=".16"/><stop offset="1" stop-color="#92a8d7" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="cup">
+                    <stop stop-color="#979faf"/><stop offset=".08" stop-color="#4f5665"/><stop offset=".3" stop-color="#2b303d"/><stop offset=".83" stop-color="#12131c"/><stop offset="1" stop-color="#212430"/>
+                  </linearGradient>
+                  <radialGradient id="palm" cx=".23" cy=".17" r=".85">
+                    <stop stop-color="#aaaaba"/><stop offset=".43" stop-color="#706f7e"/><stop offset=".78" stop-color="#454350"/><stop offset="1" stop-color="#211f29"/>
+                  </radialGradient>
+                  <radialGradient id="finger" cx=".21" cy=".23" r=".83">
+                    <stop stop-color="#cecfdc"/><stop offset=".37" stop-color="#9796a5"/><stop offset=".72" stop-color="#54525f"/><stop offset="1" stop-color="#22202a"/>
+                  </radialGradient>
+                  <linearGradient id="thumb" x1=".26" y1=".64" x2=".71" y2=".17">
+                    <stop stop-color="#33313c"/><stop offset=".26" stop-color="#696775"/><stop offset=".49" stop-color="#9997a6"/><stop offset=".75" stop-color="#c5c6d1"/><stop offset=".82" stop-color="#e0e5f7"/><stop offset="1" stop-color="#666577"/>
+                  </linearGradient>
+                  <linearGradient id="nail" x2=".92" y2=".58">
+                    <stop stop-color="#eff1f9"/><stop offset=".26" stop-color="#cbcbd7"/><stop offset=".84" stop-color="#94919f"/><stop offset="1" stop-color="#6c6876"/>
+                  </linearGradient>
+                  <linearGradient id="toast" x2=".78" y2=".54">
+                    <stop stop-color="#454956"/><stop offset="1" stop-color="#22232d"/>
+                  </linearGradient>
+                  <filter id="back-focus"><feGaussianBlur stdDeviation="1.45"/></filter>
+                  <filter id="ambient"><feGaussianBlur stdDeviation="5"/></filter>
+                  <pattern id="keycaps" patternUnits="userSpaceOnUse" width="14" height="9">
+                    <rect x="1" y="1" width="12" height="7" rx="1.5" fill="#14151c" stroke="#525561" stroke-width=".55"/>
+                    <path d="M4 3h2" stroke="#8f919d" stroke-width=".8"/>
+                  </pattern>
+                  <clipPath id="desktop-edge"><rect x="-179" y="-101" width="358" height="202" rx="2"/></clipPath>
+                  <clipPath id="phone-edge"><rect x="-68" y="-141" width="136" height="282" rx="20"/></clipPath>
+                  <clipPath id="camera-crop"><rect x="-68" y="-94" width="136" height="185"/></clipPath>
+                  <filter id="soft-focus" x="-.05" y="-.05" width="1.1" height="1.1">
+                    <feGaussianBlur stdDeviation="2.1"/>
+                  </filter>
+                  <path id="wifi" d="M-9-5Q0-13 9-5M-6-2Q0-8 6-2M-3 1Q0-2 3 1M0 4h.1"
+                    fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <!-- Орнамент, не матрица QR: не кодирует адрес или настройки. -->
+                  <symbol id="qr-sketch" viewBox="0 0 42 42">
+                    <rect width="42" height="42" fill="#fafafa" rx="1.1"/>
+                    <g fill="#13141a" transform="translate(3 3)">
+                      <path id="qr-eye" fill-rule="evenodd" d="M0 0h12v12H0zM2 2h8v8H2zM4 4h4v4H4z"/>
+                      <use href="#qr-eye" x="24"/><use href="#qr-eye" y="24"/>
+                      <path d="M14 0h4v2h-4zM20 0h2v6h-4V4h2zM14 4h2v6h-2zM18 8h4v2h-2v4h-4v-2h2z
+                        M0 14h6v2H4v2H0zM8 14h6v2h2v2h-6v-2H8zM0 20h4v2H0zM6 18h2v2h6v2H6z
+                        M20 16h4v2h-2v4h-4v-2h2zM22 12h2v2h-2zM26 14h2v4h-2zM30 14h6v4h-2v-2h-4z
+                        M14 22h2v4h6v2h-8zM14 30h2v6h-2zM18 30h6v2h-4v2h-2zM22 34h6v2h-6z
+                        M24 20h6v-2h2v6h-2v-2h-4v2h-2zM34 20h2v6h-4v-2h2zM24 26h6v4h-2v-2h-4z
+                        M30 32h2v4h-2zM34 28h2v4h-2zM26 32h2v-2h-2zM16 16h2v4h-2z"/>
+                    </g>
+                  </symbol>
+                  <!-- И монитор, и объектив используют одно и то же окно. -->
+                  <g id="desktop-art" clip-path="url(#desktop-edge)">
+                    <rect x="-179" y="-101" width="358" height="202" fill="url(#wallpaper)"/>
+                    <path d="M-189 5Q-141-98-55-41T77-59T187-81V111H-189Z" fill="url(#ribbon)"/>
+                    <path d="M-187 31C-118-60-10 127 54 28S135-87 190-35V117H-187Z" fill="url(#ribbon)"/>
+                    <path d="M-180 62C-107 8 28 102 82 24T192-11V109H-180Z" fill="url(#ribbon)"/>
+                    <g transform="translate(-159 -78)" fill="#eeeef6">
+                      <path d="M-6-6H6L4 7h-8z" opacity=".8"/><path d="M-8 23h6l2 3h8v9H-8z" fill="#c6bdab"/>
+                      <path d="M-5 53h7l4 4v9H-5z"/><path d="M-3 59h6m-6 3h4" stroke="#696c7a"/>
+                    </g>
+                    <rect x="-135" y="-82" width="276" height="164" rx="8" fill="#090a0f" opacity=".52"/>
+                    <rect x="-138" y="-86" width="276" height="164" rx="8" fill="#1b1c23" stroke="#707482"/>
+                    <path d="M-138-59h276" stroke="#3b3e48"/>
+                    <use href="#star" x="-128" y="-79" width="13" height="13" fill="#e1e3ef"/>
+                    <g fill="#f3f3f8" font-family="Segoe UI, system-ui, sans-serif">
+                      <text x="-109" y="-68" font-size="13" font-weight="600">PainHubProxy</text>
+                      <path d="M80-72h7m12-3h6v6h-6zm19 0 6 6m0-6-6 6" fill="none" stroke="#acafbb"/>
+                      <text x="-118" y="-22" font-size="16" font-weight="600">Telegram</text>
+                      <text x="-118" y="-1" font-size="12" fill="#c5c6ce">Настройки</text>
+                      <text x="-118" y="15" font-size="12" fill="#c5c6ce">для телефона</text>
+                      <rect x="-118" y="32" width="75" height="26" rx="6" fill="#30323d"/>
+                      <use href="#wifi" transform="translate(-102 47) scale(.8)"/>
+                      <text x="-86" y="49" font-size="12">Wi-Fi</text>
+                    </g>
+                    <use href="#qr-sketch" x="13" y="-42" width="106" height="106"/>
+                    <rect x="-179" y="82" width="358" height="19" fill="#161821" opacity=".93"/>
+                    <path fill="#ccd6f2" d="M-36 87h4v4h-4zm5 0h4v4h-4zm-5 5h4v4h-4zm5 0h4v4h-4z"/>
+                    <circle cx="-16" cy="90" r="3.5" stroke="#ececf3" fill="none"/>
+                    <path d="M-14 93l4 4" stroke="#ececf3"/>
+                    <path d="M-3 87h5l1 2h5v7H-3z" fill="#d2c099"/>
+                    <circle cx="19" cy="92" r="5" fill="#8fadd0"/><use href="#star" x="30" y="86" width="11" height="11" fill="white"/>
+                    <use href="#wifi" transform="translate(130 93) scale(.48)"/>
+                    <text x="146" y="95" fill="#fff" font-size="8">12:04</text>
+                  </g>
+                </defs>
+
+                <rect width="620" height="324" fill="url(#room)"/>
+                <g transform="translate(-28 0) rotate(-17 442 122)" fill="url(#slats)" opacity=".67" filter="url(#ambient)">
+                  <path d="M288 27h445v20H288zM288 76h445v22H288zM288 126h445v21H288zM288 176h445v20H288z"/>
+                </g>
+                <path d="M0 248 620 202V324H0Z" fill="url(#wood)"/>
+                <g data-layer="desk" transform="translate(-22 0)">
+                  <g filter="url(#back-focus)" transform="translate(458 177) skewY(-4)">
+                    <ellipse cy="64" rx="93" ry="15" fill="url(#shadow)"/>
+                    <rect x="-46" y="-89" width="93" height="153" rx="7" stroke="#434755" fill="#12131c"/>
+                    <rect x="-45" y="-88" width="81" height="151" rx="6" stroke="#525868" fill="#1e212d"/>
+                    <circle cx="-4" cy="-54" r="13" stroke="#404350" stroke-width="2" fill="#0c0e18"/>
+                    <circle cx="-4" cy="12" r="34" fill="#11131b" stroke="#464954" stroke-width="2"/>
+                    <circle cx="-4" cy="12" r="28" fill="url(#foot)" opacity=".52"/>
+                    <circle cx="-4" cy="12" r="15" fill="#10111a"/>
+                  </g>
+                  <g transform="translate(563 210) rotate(-2)">
+                    <ellipse cx="9" cy="51" rx="79" ry="13" fill="url(#shadow)"/>
+                    <path d="M27-10C75-28 68 19 29 28" fill="none" stroke="#3c414e" stroke-width="9"/>
+                    <path d="M-36-23Q-32 31-23 45Q0 56 23 45Q32 31 36-23Z" fill="url(#cup)"/>
+                    <ellipse cy="-23" rx="36" ry="8" fill="#12131c" stroke="#818693" stroke-width="2"/>
+                    <path d="M-29-24Q-2-32 26-24" stroke="#313443" stroke-width="3" fill="none"/>
+                  </g>
+                  <path d="M451 247C411 251 464 265 392 288" stroke="#090a0f" fill="none" stroke-width="3"/>
+                </g>
+                <ellipse cx="163" cy="294" rx="232" ry="25" fill="url(#shadow)"/>
+                <g data-layer="computer" transform="translate(152 131) skewY(-4) scale(1.11)">
+                  <g id="monitor">
+                    <path d="M-23 96h46l4 38 38 8-2 4H-65v-4l38-8z" fill="url(#foot)" stroke="#757781" stroke-width=".7"/>
+                    <path d="M-23 110h46l1 8h-48z" fill="#10111b" opacity=".54"/>
+                    <path d="M-65 142H65" stroke="#babad2" stroke-width=".8"/>
+                    <rect x="-188" y="-108" width="374" height="222" rx="7" fill="#161822" stroke="url(#rim)" stroke-width="1.5"/>
+                    <rect x="-185" y="-107" width="371" height="220" rx="6" fill="#0b0c11" stroke="#444755"/>
+                    <use href="#desktop-art"/>
+                    <rect x="-179" y="-101" width="358" height="202" rx="2" fill="url(#glass)" opacity=".34"/>
+                    <path d="M154 107h5" stroke="#e1e7ff" stroke-width="1.2" stroke-linecap="round"/>
+                  </g>
+                  <use data-layer="distance" href="#monitor" opacity=".65" filter="url(#back-focus)"/>
+                </g>
+                <g data-layer="keys" transform="translate(96 304) skewY(-4)">
+                  <path d="M-132-5H153L206 55H-170Z" stroke="#090a0f" stroke-width="8" fill="#0b0c12"/>
+                  <path d="M-132-7H153L206 53H-170Z" fill="url(#keycaps)" stroke="#757a8b" stroke-width="1"/>
+                  <path d="M274-2C290-10 325-7 330 13C335 31 259 36 255 20Q255 6 274-2" fill="#181923" stroke="#474955"/>
+                  <path d="M288-4L280 11" stroke="#646977" stroke-width="2"/>
+                </g>
+                <rect width="620" height="324" fill="url(#lamp)"/>
+                <ellipse data-layer="shade" cx="455" cy="313" rx="155" ry="22" fill="url(#shadow)"/>
+
+                <!-- Задняя часть кисти и согнутые пальцы обхватывают левую грань. -->
+                <g data-layer="phone" transform="translate(421 184) rotate(-8) scale(1.03)">
+                  <path d="M-72-38C-46-50 17-28 52-14C92-1 116 38 134 81
+                    C146 108 148 126 165 150L238 247L91 287L55 220C35 196-5 188-28 169
+                    C-50 151-75 145-80 121L-87 78Z" fill="url(#palm)"/>
+                  <path d="M-50-61C-71-62-93-57-95-44C-97-31-85-19-68-15L-44-13Z" fill="url(#finger)"/>
+                  <path d="M-57-17C-85-24-99-16-98-3C-98 8-89 16-72 23L-50 21Z" fill="url(#finger)"/>
+                  <path d="M-64 21C-83 14-99 19-96 35C-94 49-83 55-69 60L-50 51Z" fill="url(#finger)"/>
+                  <path d="M-71 55C-89 47-93 54-91 68C-90 80-78 93-64 94L-39 80Z" fill="url(#finger)"/>
+                  <path d="M-94-46Q-90-56-74-58M-97-7Q-96-18-79-18M-95 30Q-94 19-82 20M-90 62Q-90 54-82 53"
+                    fill="none" stroke="#f0f3ff" stroke-width="1.4" opacity=".53"/>
+                  <path d="M-17 172Q58 197 80 146L134 114L193 249L81 268Z" opacity=".43" fill="url(#palm)"/>
+                  <rect x="-76" y="-148" width="151" height="298" rx="27" fill="url(#metal)" stroke="#101016" stroke-width="2"/>
+                  <path d="M-76-82v29m0 7v24m151-37v43" stroke="url(#rim)" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="-73" y="-149" width="148" height="298" rx="26" fill="#040508" stroke="url(#rim)" stroke-width="2.3"/>
+                  <g clip-path="url(#phone-edge)">
+                    <rect x="-68" y="-141" width="136" height="282" fill="#101117"/>
+                    <g clip-path="url(#camera-crop)">
+                      <rect x="-68" y="-94" width="136" height="185" fill="url(#room)"/>
+                      <g data-layer="feed" transform="translate(-1 -5) scale(.92) translate(-66 -11)">
+                        <use href="#desktop-art"/>
+                        <use data-layer="blur" href="#desktop-art" filter="url(#soft-focus)" opacity="0"/>
+                      </g>
+                      <path d="M-22-94V91M22-94V91M-68-33H68M-68 29H68" stroke="#fff" stroke-width=".55" opacity=".26"/>
+                      <path data-layer="finder" d="M-55-42v-17h17m76 0h17v17m0 76v17H38m-76 0h-17V34" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+                      <g data-layer="scan" opacity="0">
+                        <rect x="-54" y="-20" width="108" height="20" fill="url(#scanner)"/>
+                        <path d="M-54 0H54" stroke="#fff" stroke-width="2.4"/>
+                      </g>
+                    </g>
+                    <path d="M-46-116l-6 9h6l-2 6 8-10h-6z" fill="#ececf1"/>
+                    <rect x="-12" y="-115" width="24" height="12" rx="3" fill="none" stroke="#aaaeba"/>
+                    <text x="0" y="-106" text-anchor="middle" fill="#f4f4f7" font-size="8">4:3</text>
+                    <circle cx="48" cy="-109" r="6" stroke="#ddd" fill="none"/>
+                    <path d="M48-114v5l3 2" stroke="#ddd" fill="none"/>
+                    <circle cy="112" r="15" stroke="#fafaff" stroke-width="1.6" fill="none"/>
+                    <circle cy="112" r="12" fill="#e9e9ee"/>
+                    <circle cx="45" cy="112" r="10" fill="#2c2d37"/>
+                    <path d="M40 111q4-8 10-1l-1-3m1 3-3-1m3 5q-5 8-10 1l1 3m-1-3 3 1" stroke="#fff" stroke-width=".8" fill="none"/>
+                    <rect x="-55" y="102" width="20" height="20" rx="5" fill="url(#wallpaper)"/>
+                    <g data-layer="badge" opacity="0">
+                      <rect x="-43" y="-16" width="86" height="32" rx="16" fill="#151721" opacity=".94"/>
+                      <use href="#wifi" transform="translate(-22 2)"/>
+                      <text x="-6" y="5" font-size="14" font-weight="550" fill="#fff">Wi-Fi</text>
+                    </g>
+                    <g data-layer="received" opacity="0">
+                      <rect x="-64" y="-112" width="128" height="48" rx="13" fill="#05060a" opacity=".62"/>
+                      <rect x="-64" y="-115" width="128" height="47" rx="13" fill="url(#toast)" stroke="#858a99" stroke-width=".7"/>
+                      <use href="#star" x="-54" y="-108" width="13" height="13" fill="#eef2ff"/>
+                      <text x="-36" y="-98" font-size="10.5" font-weight="600" fill="#d0d3de">PainHubProxy</text>
+                      <text text-anchor="middle" y="-80" font-size="11.5" font-weight="600" fill="#fff">Настройки получены</text>
+                    </g>
+                    <text x="-49" y="-124" font-size="9" fill="#fff" font-weight="600">12:04</text>
+                    <use href="#wifi" transform="translate(30 -126) scale(.6)"/>
+                    <rect x="40" y="-131" width="14" height="7" rx="2" fill="none" stroke="#fff"/>
+                    <rect x="41.5" y="-129.5" width="9" height="4" rx=".8" fill="#fff"/>
+                    <rect x="-18" y="132" width="36" height="2.7" rx="1.35" fill="#fff"/>
+                    <rect data-layer="glint" x="-181" y="-141" width="284" height="282" fill="url(#glass)" opacity=".29"/>
+                  </g>
+                  <circle cy="-128" r="5" fill="#030407"/><circle cy="-128" r="2" fill="#18202c"/>
+                  <!-- Большой палец впереди стекла: небольшой блик на ногте, тень на ободке. -->
+                  <path d="M84 12Q62-24 50-7C40 12 54 41 63 58L78 111Z" fill="#060610" opacity=".5" filter="url(#ambient)"/>
+                  <path d="M154 144C141 114 142 86 119 53Q107 35 96 24Q84 7 76-5
+                    C67-18 55-14 53-4C50 9 56 24 65 36C74 49 81 70 82 91
+                    C83 123 99 155 116 170Z" fill="url(#thumb)"/>
+                  <path d="M56-6C57-13 65-13 70-8L80 8C79 15 73 18 67 18
+                    Q59 9 56-6Z" fill="url(#nail)" stroke="#d8d8e6" stroke-width=".65"/>
+                  <path d="M59-5Q60-9 65-8M58-2L62 8" stroke="#fff" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".65"/>
+                  <path d="M73 40Q83 40 95 29M79 44Q88 42 94 37M85 65Q88 80 95 88" stroke="#47444f" stroke-width="1" opacity=".52" fill="none"/>
+                  <path d="M53-3Q50 12 66 35M71-10Q78-3 85 10" stroke="#e8ecff" stroke-width="1.4" opacity=".64" fill="none"/>
+                  <path d="M108 152Q127 123 149 122L176 129L240 239L75 302L45 208Z" fill="url(#foot)"/>
+                  <path d="M50 214Q100 154 146 129L179 138L230 266L85 313Z" fill="#242634"/>
+                </g>
+              </svg>
+              <figcaption class="transfer__info">
+                <p class="transfer__caption" aria-hidden="true">Windows → телефон</p>
+                <p class="transfer__note">Иллюстрация · QR условный</p>
+              </figcaption>
+            </figure>
+            <ol class="proxy-steps">
+              <li>Подключите телефон и компьютер к одной сети Wi-Fi.</li>
+              <li>Откройте PainHubProxy на компьютере с Windows. Приложение покажет QR-код.</li>
+              <li>Отсканируйте его телефоном, чтобы не вводить параметры прокси вручную.</li>
+            </ol>
+            <p class="proxy-note">Это код с настройками прокси, не код для входа в Telegram.</p>
+          </details>
         </article>
       </div>
     </section>
@@ -327,5 +640,7 @@
 <script src="project-questions.js?v=release-1"></script>
 <script src="project-lead.config.js?v=release-2"></script>
 <script src="project-lead.js?v=release-2"></script>
+<script src="workbook.js?v=portfolio-1"></script>
+<script src="transfer.js?v=portfolio-1"></script>
 </body>
 </html>
