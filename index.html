@@ -535,7 +535,7 @@
         <h2 class="section__title" id="project-start-title">Что у вас отнимает время?</h2>
         <p>Не нужно знать, как это автоматизировать. Расскажите, что приходится делать вручную.</p>
       </div>
-      <form class="project-start__card" id="project-lead" method="post" action="/api/lead" novalidate>
+      <div class="project-start__card" id="project-lead">
         <fieldset class="project-start__choices" hidden>
           <legend>С чего начнём?</legend>
           <div class="project-start__options">
@@ -556,14 +556,8 @@
         <label class="project-start__label" for="project-draft">Черновик первого сообщения</label>
         <textarea id="project-draft" class="project-start__draft" rows="4" maxlength="3000" aria-describedby="project-draft-note" autocomplete="off" spellcheck="false">Привет! Я регулярно свожу данные из нескольких файлов Excel. Можно сделать так, чтобы на выходе сразу получался готовый отчёт?</textarea>
         <p class="project-start__note" id="project-draft-note">Поправьте черновик, если нужно. Отправка начинается только по кнопке.</p>
-        <fieldset class="project-lead__fields" id="project-contact-fields" disabled>
-          <label class="project-start__label" for="project-contact">Куда ответить?</label>
-          <input id="project-contact" class="project-lead__contact" name="contact" type="text" maxlength="240" required aria-describedby="project-contact-channels project-contact-note" placeholder="@имя, номер или ссылка на профиль">
-          <p id="project-contact-channels">Telegram, WhatsApp, ВКонтакте или другая соцсеть.</p>
-          <p id="project-contact-note">Текст заявки и контакт передаются мне через Telegram-бота. Не указывайте пароли или данные, не относящиеся к задаче.</p>
-        </fieldset>
         <div class="project-start__actions">
-          <button type="submit" class="link link--primary project-lead__send" id="project-send" disabled aria-describedby="project-lead-availability">Оставить заявку</button>
+          <a class="link link--primary project-lead__send" href="https://rustic-swan-9377.a.tuna.free/request">Открыть форму заявки</a>
           <button type="button" class="link project-start__copy button-kitten button-kitten--copy" hidden>Скопировать текст<svg class="button-kitten__scene" viewBox="0 0 64 35" aria-hidden="true" focusable="false">
               <rect class="kitten-copy-sheet kitten-copy-sheet--back" x="9" y="9" width="13" height="15" rx="2"/>
               <g class="kitten-copy-lift">
@@ -586,9 +580,8 @@
           </a>
         </div>
         <p class="project-start__feedback" role="status" aria-atomic="true" hidden></p>
-        <p class="project-lead__result" id="project-lead-availability">Отправка с сайта пока недоступна. Можно скопировать текст и написать в Telegram.</p>
-        <p class="project-lead__result" id="project-lead-result" role="status" aria-atomic="true" hidden></p>
-      </form>
+        <p class="project-lead__result">Форма откроется на отдельной странице. Скопируйте черновик, если хотите перенести текст. При первом открытии Tuna может попросить подтвердить переход.</p>
+      </div>
     </section>
   </main>
 
@@ -638,8 +631,6 @@
 <script src="app.js?v=meteor-trails-3"></script>
 <script src="project-start.js"></script>
 <script src="project-questions.js?v=release-1"></script>
-<script src="project-lead.config.js?v=release-4"></script>
-<script src="project-lead.js?v=release-3"></script>
 <script src="workbook.js?v=portfolio-1"></script>
 <script src="transfer.js?v=portfolio-1"></script>
 </body>
