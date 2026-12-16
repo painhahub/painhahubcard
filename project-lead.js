@@ -15,7 +15,6 @@
   const result = document.getElementById("project-lead-result");
   const fields = document.getElementById("project-contact-fields");
   const availability = document.getElementById("project-lead-availability");
-  let ready = false;
   let sent;
   function report(message, state) {
     result.textContent = message;
@@ -23,23 +22,17 @@
     result.hidden = false;
   }
   if (base) {
-    fetch(base + "/api/lead-status", {cache:"no-store", credentials:"omit", signal:AbortSignal.timeout(3000)})
-      .then(response => response.ok ? response.json() : null)
-      .then(info => {
-        if (info?.available === true && info.demo === false) {
-          ready = true;
-          fields.disabled = false;
-          submit.disabled = false;
-          submit.removeAttribute("aria-describedby");
-          availability.hidden = true;
-        }
-      }).catch(() => {});
+    // The result of the submission is authoritative; a status probe must not block it.
+    fields.disabled = false;
+    submit.disabled = false;
+    submit.removeAttribute("aria-describedby");
+    availability.hidden = true;
   }
   draft.addEventListener("input", () => draft.setCustomValidity(""));
   contact.addEventListener("input", () => contact.setCustomValidity(""));
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!ready || submit.disabled) return;
+    if (!base || submit.disabled) return;
     const message = draft.value.trim();
     const reply = contact.value.trim();
     if (!message) {
