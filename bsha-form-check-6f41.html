@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>БША · проверка старой формы</title>
+<style>body{margin:0;background:#111214;color:#edece9;font:16px/1.5 system-ui}main{max-width:34rem;margin:8vh auto;padding:0 1rem}fieldset{border:0;padding:0}label{display:block;margin:1rem 0 .25rem}textarea,input,button{box-sizing:border-box;font:inherit;border:1px solid #67686c;border-radius:.3rem;padding:.65rem}textarea,input{width:100%;background:#1b1c20;color:inherit}textarea{min-height:5rem}button{margin-top:1rem}button:disabled{opacity:.55}[data-state=error]{color:#ffb8a8}[data-state=success]{color:#c6ead4}</style></head>
+<body><main id="project-start"><h1>Проверка старой формы</h1><p>БША · Только тестовые данные. Отключите VPN и отправьте один раз.</p>
+<form id="project-lead" novalidate>
+<label for="project-draft">Тестовая задача</label><textarea id="project-draft" readonly>BSHA CF TEST 6F41</textarea>
+<fieldset id="project-contact-fields" disabled><label for="project-contact">Тестовый контакт</label><input id="project-contact" value="bsha-cf-6f41@example.invalid" readonly></fieldset>
+<button id="project-send" type="submit" disabled aria-describedby="project-lead-availability">Отправить тестовую заявку</button>
+<p id="project-lead-availability">Форма ещё не загрузилась.</p><p id="project-lead-result" role="status" aria-live="polite" hidden></p>
+</form>
+<p><a href="./" style="color:inherit">Вернуться на лендинг</a></p></main>
+<script src="project-lead.config.js?v=release-4"></script><script src="project-lead.js?v=release-3"></script>
+</body></html>
